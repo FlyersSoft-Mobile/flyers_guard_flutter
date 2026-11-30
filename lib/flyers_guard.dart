@@ -11,6 +11,66 @@ import 'package:flutter/services.dart';
 
 const MethodChannel _channel = MethodChannel('flyers_guard');
 
+/// Error code the native SDKs use when no valid license is held.
+const String _licenseErrorCode = 'LICENSE_INVALID';
+
+/// Result of validating a package ID + client ID + license key. Decided by
+/// the native SDK, which calls the FlyersSoft license server.
+class LicenseResult {
+  const LicenseResult._(this._m);
+  final Map<dynamic, dynamic> _m;
+
+  /// `true` when the license server accepted the license.
+  bool get isValid => _m['isValid'] as bool? ?? false;
+
+  /// Why validation failed, when [isValid] is `false`. One of
+  /// `invalid_credentials`, `revoked`, `expired`, `app_not_allowed`,
+  /// `network_error`, `server_error`.
+  String? get reason => _m['reason'] as String?;
+
+  /// The client name registered for this license.
+  String? get clientName => _m['clientName'] as String?;
+
+  /// The client ID this license belongs to.
+  String? get clientId => _m['clientId'] as String?;
+
+  /// When the license expires, or `null` if it never does.
+  DateTime? get expiresAt {
+    final raw = _m['expiresAt'] as String?;
+    return raw == null ? null : DateTime.tryParse(raw);
+  }
+
+  @override
+  String toString() => isValid
+      ? 'LicenseResult(valid, client: $clientName ($clientId), expiresAt: $expiresAt)'
+      : 'LicenseResult(invalid, reason: $reason)';
+}
+
+/// Thrown by the FlyersGuard checks when [FlyersGuard.initialize] has not
+/// been called or did not confirm a valid license.
+class FlyersGuardLicenseException implements Exception {
+  const FlyersGuardLicenseException(this.reason);
+
+  /// `not_initialized`, or the [LicenseResult.reason] of the failed check.
+  final String reason;
+
+  @override
+  String toString() => 'FlyersGuardLicenseException: $reason';
+}
+
+/// Invokes a native check, converting the native `LICENSE_INVALID` error
+/// into a [FlyersGuardLicenseException].
+Future<T?> _invokeCheck<T>(String method, [Map<String, dynamic>? arguments]) async {
+  try {
+    return await _channel.invokeMethod<T>(method, arguments);
+  } on PlatformException catch (e) {
+    if (e.code == _licenseErrorCode) {
+      throw FlyersGuardLicenseException(e.message ?? 'invalid_credentials');
+    }
+    rethrow;
+  }
+}
+
 /// Android system-property findings (values and verdicts decided natively).
 class SystemPropertiesFindings {
   const SystemPropertiesFindings._(this._m);
@@ -110,12 +170,46 @@ class JailbreakCheckReport {
 }
 
 /// Entry point. Pure pass-through to the native binaries.
+///
+/// Call [initialize] with the package ID, client ID and license key you were
+/// issued before using any check. The native SDK validates the license and,
+/// until it confirms a valid one, every check throws
+/// [FlyersGuardLicenseException].
 class FlyersGuard {
   FlyersGuard._();
 
+  static LicenseResult? _license;
+
+  /// The result of the last [initialize] call, or `null` if never called.
+  static LicenseResult? get license => _license;
+
+  /// Validates [packageId], [clientId] and [licenseKey] with the FlyersSoft
+  /// license server (natively, in the Android AAR / iOS XCFramework). All
+  /// clients of a package share the same [packageId]; each client has its
+  /// own [clientId] and [licenseKey]. The app's package name (Android) /
+  /// bundle ID (iOS) is sent too, so a license can be locked to specific
+  /// apps.
+  ///
+  /// Never throws for a rejected license; check [LicenseResult.isValid].
+  /// Calling it again re-validates (for example after a `network_error`).
+  static Future<LicenseResult> initialize({
+    required String packageId,
+    required String clientId,
+    required String licenseKey,
+  }) async {
+    final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('initialize', {
+      'packageId': packageId,
+      'clientId': clientId,
+      'licenseKey': licenseKey,
+    });
+    return _license = LicenseResult._(result ?? const {'reason': 'server_error'});
+  }
+
   /// Android: the full root-check report, decided natively.
+  ///
+  /// Throws [FlyersGuardLicenseException] without a valid license.
   static Future<RootCheckReport> getRootCheckReport() async {
-    final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getRootCheckReport');
+    final result = await _invokeCheck<Map<dynamic, dynamic>>('getRootCheckReport');
     return RootCheckReport._(result ?? const {});
   }
 
@@ -123,8 +217,10 @@ class FlyersGuard {
   static Future<bool> isDeviceRooted() async => (await getRootCheckReport()).isRooted;
 
   /// iOS: the full jailbreak-check report, decided natively.
+  ///
+  /// Throws [FlyersGuardLicenseException] without a valid license.
   static Future<JailbreakCheckReport> getJailbreakCheckReport() async {
-    final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('getJailbreakCheckReport');
+    final result = await _invokeCheck<Map<dynamic, dynamic>>('getJailbreakCheckReport');
     return JailbreakCheckReport._(result ?? const {});
   }
 
@@ -135,8 +231,10 @@ class FlyersGuard {
   /// additionally verifies a Play Integrity token with [backendUrl] /
   /// [projectNumber]; on iOS those are ignored and the jailbreak verdict is
   /// returned. Fail-open on the server step.
+  ///
+  /// Throws [FlyersGuardLicenseException] without a valid license.
   static Future<bool> isDeviceCompromised({String? backendUrl, String? projectNumber}) async {
-    final result = await _channel.invokeMethod<bool>('isDeviceCompromised', {
+    final result = await _invokeCheck<bool>('isDeviceCompromised', {
       'backendUrl': backendUrl ?? '',
       'projectNumber': projectNumber ?? '',
     });

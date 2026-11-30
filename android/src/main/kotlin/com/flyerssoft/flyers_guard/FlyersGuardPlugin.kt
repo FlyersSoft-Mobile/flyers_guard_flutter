@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.NonNull
 import com.flyerssoft.guard.FlyersGuard
+import com.flyerssoft.guard.FlyersGuardLicenseException
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -13,8 +14,9 @@ import io.flutter.plugin.common.MethodChannel.Result
 
 /**
  * Method-channel bridge over the prebuilt FlyersGuard Android SDK. Holds no
- * detection logic of its own -- every call is delegated to the obfuscated
- * `com.flyerssoft.guard.FlyersGuard` in the vendored AAR.
+ * detection or license logic of its own -- every call is delegated to the
+ * obfuscated `com.flyerssoft.guard.FlyersGuard` in the vendored AAR, which
+ * validates the license and gates the checks natively.
  */
 class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
 
@@ -40,19 +42,35 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
             return
         }
         when (call.method) {
-            "getRootCheckReport" -> runOffThread {
-                val report = FlyersGuard.getRootCheckReport(context)
-                mainHandler.post { result.success(report) }
+            "initialize" -> runOffThread(result) {
+                FlyersGuard.initialize(
+                    context,
+                    call.argument<String>("packageId") ?: "",
+                    call.argument<String>("clientId") ?: "",
+                    call.argument<String>("licenseKey") ?: "",
+                ).toMap()
             }
-            "isDeviceCompromised" -> runOffThread {
+            "getRootCheckReport" -> runOffThread(result) {
+                FlyersGuard.getRootCheckReport(context)
+            }
+            "isDeviceCompromised" -> runOffThread(result) {
                 val backendUrl = call.argument<String>("backendUrl") ?: ""
                 val projectNumber = call.argument<String>("projectNumber")?.toLongOrNull()
-                val compromised = FlyersGuard.isDeviceCompromised(context, backendUrl, projectNumber)
-                mainHandler.post { result.success(compromised) }
+                FlyersGuard.isDeviceCompromised(context, backendUrl, projectNumber)
             }
             else -> result.notImplemented()
         }
     }
 
-    private fun runOffThread(block: () -> Unit) = Thread(block).start()
+    /** Runs [block] off the main thread and replies on the main thread. */
+    private fun runOffThread(result: Result, block: () -> Any?) = Thread {
+        try {
+            val value = block()
+            mainHandler.post { result.success(value) }
+        } catch (e: FlyersGuardLicenseException) {
+            mainHandler.post { result.error(FlyersGuard.LICENSE_ERROR_CODE, e.reason, e.reason) }
+        } catch (e: Exception) {
+            mainHandler.post { result.error("INTERNAL", e.message, null) }
+        }
+    }.start()
 }

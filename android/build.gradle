@@ -40,5 +40,5 @@ android {
 dependencies {
     // Prebuilt, obfuscated detection SDK. Pulls its own Play Integrity
     // transitive dependency from the vendored POM.
-    implementation 'com.flyerssoft:flyers-guard-android:1.1.0'
+    implementation 'com.flyerssoft:flyers-guard-android:1.3.0'
 }

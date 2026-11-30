@@ -1,3 +1,8 @@
+## Unreleased
+- **Breaking:** license validation, handled natively. Call `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` before any check; the credentials are passed to the native SDKs, which validate them against the FlyersSoft license server (`validate_package` RPC) and return a `LicenseResult`. Until a valid license is held, every check throws `FlyersGuardLicenseException` (native error code `LICENSE_INVALID`).
+- Android: vendored AAR updated to `flyers-guard-android` 1.3.0 (adds `FlyersGuard.initialize` and the license gate).
+- iOS: requires `FlyersGuard.xcframework` 0.2.0 (adds `FlyersGuard.initialize` and the license gate).
+
 ## 0.2.0
 - Surface the native SDKs' new report fields (additive; existing fields unchanged):
   - Android `RootCheckReport`: `hardSignals` and `softSignals` — the verdict (`isRooted`) is now driven by hard signals only; soft signals are reported but do not decide it.

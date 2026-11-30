@@ -93,6 +93,35 @@ automatically.
 
 ## Usage
 
+### 0. Initialize with your license (required)
+
+FlyersSoft issues every client a **package ID** (shared by all clients), a
+**client ID** and a **license key** (both unique to you). Call `initialize`
+once, before any check (for example in `main()` or your first screen):
+
+```dart
+final license = await FlyersGuard.initialize(
+  packageId: 'PKG-FLYERS-DSC',
+  clientId: 'CLIENT-XXX',
+  licenseKey: 'your-license-key',
+);
+if (!license.isValid) {
+  // license.reason: invalid_credentials | revoked | expired |
+  // app_not_allowed | network_error | server_error
+}
+```
+
+The credentials are passed to the native SDKs (Android AAR / iOS
+XCFramework), which validate them against the FlyersSoft license server and
+gate every check: until a valid license is confirmed, each check throws
+`FlyersGuardLicenseException` (native error code `LICENSE_INVALID`). The app's
+package name (Android) / bundle ID (iOS) is sent along, so a license can be
+locked to specific apps. After a `network_error`, call `initialize` again to
+retry. Requires network access; the AAR declares the Android `INTERNET`
+permission, which is merged into your app automatically.
+
+### 1. Run the checks
+
 Import the package and call the check for the platform you are on. Android
 methods run on Android, iOS methods on iOS — guard with `Platform.isAndroid` /
 `Platform.isIOS` from `dart:io`.
@@ -195,6 +224,7 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 | Method | Platform | Returns |
 |--------|----------|---------|
+| `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` |
 | `FlyersGuard.isDeviceRooted()` | Android | `Future<bool>` |
 | `FlyersGuard.getRootCheckReport()` | Android | `Future<RootCheckReport>` |
 | `FlyersGuard.isDeviceJailbroken()` | iOS | `Future<bool>` |

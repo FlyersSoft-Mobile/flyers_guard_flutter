@@ -3,8 +3,9 @@ import UIKit
 import FlyersGuard
 
 /// Method-channel bridge over the prebuilt FlyersGuard iOS SDK. Holds no
-/// detection logic of its own -- calls are delegated to the vendored binary
-/// XCFramework.
+/// detection or license logic of its own -- calls are delegated to the
+/// vendored binary XCFramework, which validates the license and gates the
+/// checks natively.
 public class FlyersGuardPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(name: "flyers_guard", binaryMessenger: registrar.messenger())
@@ -13,18 +14,37 @@ public class FlyersGuardPlugin: NSObject, FlutterPlugin {
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "initialize":
+      let args = call.arguments as? [String: Any] ?? [:]
+      FlyersGuard.initialize(
+        packageId: args["packageId"] as? String ?? "",
+        clientId: args["clientId"] as? String ?? "",
+        licenseKey: args["licenseKey"] as? String ?? ""
+      ) { license in
+        DispatchQueue.main.async { result(license) }
+      }
     case "getJailbreakCheckReport":
-      DispatchQueue.global(qos: .userInitiated).async {
-        let report = FlyersGuard.jailbreakCheckReport()
-        DispatchQueue.main.async { result(report) }
-      }
+      runOffMain(result) { try FlyersGuard.jailbreakCheckReport() }
     case "isDeviceCompromised":
-      DispatchQueue.global(qos: .userInitiated).async {
-        let compromised = FlyersGuard.isDeviceCompromised()
-        DispatchQueue.main.async { result(compromised) }
-      }
+      runOffMain(result) { try FlyersGuard.isDeviceCompromised() }
     default:
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  /// Runs `block` off the main thread and replies on the main thread,
+  /// mapping a license failure to the `LICENSE_INVALID` error code.
+  private func runOffMain(_ result: @escaping FlutterResult, _ block: @escaping () throws -> Any) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      let reply: Any
+      do {
+        reply = try block()
+      } catch let error as FlyersGuardLicenseError {
+        reply = FlutterError(code: FlyersGuardLicenseError.code, message: error.reason, details: error.reason)
+      } catch {
+        reply = FlutterError(code: "INTERNAL", message: error.localizedDescription, details: nil)
+      }
+      DispatchQueue.main.async { result(reply) }
     }
   }
 }
