@@ -10,53 +10,62 @@ on-device checks and gives you a clear verdict plus a per-check breakdown, so
 your app can decide how to react (for example, warn the user or block
 sensitive features).
 
+`flyers_guard` is a **licensed** package: it works only after your app has
+been activated with the license credentials FlyersSoft issued to you. This
+guide walks you through the whole integration.
+
+## Contents
+
+1. [Before you start: your license credentials](#1-before-you-start-your-license-credentials)
+2. [Install the package](#2-install-the-package)
+3. [Platform setup](#3-platform-setup)
+4. [Activate your license](#4-activate-your-license)
+5. [Run the security checks](#5-run-the-security-checks)
+6. [Complete example](#6-complete-example)
+7. [License reference](#7-license-reference)
+8. [What the checks detect](#8-what-the-checks-detect)
+9. [API summary](#9-api-summary)
+10. [Troubleshooting](#10-troubleshooting)
+11. [Requirements](#11-requirements)
 
 ---
 
-## What it detects
+## 1. Before you start: your license credentials
 
-### Android — root detection (6 checks)
+When your license is created, FlyersSoft gives you three values:
 
-| # | Check | What it looks at |
-|---|-------|-------------------|
-| 1 | SU binary existence | `su` program at `/system/bin/su`, `/xbin/su`, `/sbin/su` |
-| 2 | Known root-manager apps | Magisk, SuperSU, KingRoot / KingoRoot package IDs |
-| 3 | Shell `su` execution test | Tries to actually run `su` and gain elevated access |
-| 4 | System properties | `ro.debuggable`, `ro.secure`, `ro.build.tags` |
-| 5 | Build fingerprinting | `Build.TYPE`, `Build.TAGS`, `Build.FINGERPRINT` |
-| 6 | Verified boot state | `ro.boot.verifiedbootstate` → green / yellow / orange / red |
+| Credential | Example | Notes |
+|------------|---------|-------|
+| **Package ID** | `PKG-FLYERS-DSC` | Identifies this package. The same for every client. |
+| **Client ID** | `CLIENT-ACME` | Unique to your organisation. |
+| **License key** | `3ac7e8…` (48 hex characters) | Unique to you. Shown **once** when your license is created — store it safely. |
 
-### iOS — jailbreak detection (3 checks)
+Your license may also be:
 
-| # | Check | What it looks at |
-|---|-------|-------------------|
-| 1 | File & path detection | Jailbreak apps and tooling — Cydia / Sileo / Zebra, MobileSubstrate, rootless `/var/jb`, `sshd` / `ssh` / `bash`, apt dirs |
-| 2 | Sandbox violation | Tries to write a file outside the app sandbox (`/private/jailbreak.test`) |
-| 3 | Custom URL scheme probing | Whether a jailbreak handler (`cydia`, `sileo`, `zbra`, `undecimus`) is registered |
+- **time-limited** (it has an expiry date), and/or
+- **locked to specific apps** — only the Android package names / iOS bundle IDs
+  you registered with FlyersSoft can activate it. If your app has several
+  flavours (for example `com.acme.app`, `com.acme.app.dev`,
+  `com.acme.app.qa`), register **every** ID you ship, or the unregistered
+  ones are rejected with `app_not_allowed`.
 
-**The verdict.** On **iOS**, the device is reported as jailbroken if **any
-single check** fires. On **Android**, the verdict (`isRooted`) is driven by
-*hard* signals only (strong, low-false-positive evidence); *soft* signals
-(weak/ambiguous heuristics) are reported separately so a single weak heuristic
-can never lock out a legitimate user — see the breakdown below. A clean,
-unmodified retail device returns `false` / empty for every check. On the iOS
-Simulator the verdict is always `false` (see the Simulator note).
-
+> Treat the license key like any other API secret: keep it out of public
+> repositories and screenshots. If it leaks, ask FlyersSoft to revoke it and
+> issue a new one.
 
 ---
 
-## Installation
+## 2. Install the package
 
-### 1. Add the dependency
-
-In your app's `pubspec.yaml`:
+Add the dependency to your app's `pubspec.yaml`, pinned to the release tag
+FlyersSoft gives you:
 
 ```yaml
 dependencies:
   flyers_guard:
     git:
       url: https://github.com/FlyersSoft-Mobile/flyers_guard_flutter.git
-      ref: v0.1.0
+      ref: v0.3.0 # the release tag FlyersSoft shares with you
 ```
 
 Then fetch it:
@@ -65,90 +74,163 @@ Then fetch it:
 flutter pub get
 ```
 
-That is all that is required on Android — the plugin's native library and the
-package-visibility rules it needs (to detect the known root-manager apps on
-Android 11+) are merged into your app automatically.
-
-### 2. iOS setup (one extra step)
-
-For the `cydia://` scheme check to work, declare the scheme in your app's
-`ios/Runner/Info.plist`:
-
-```xml
-<key>LSApplicationQueriesSchemes</key>
-<array>
-  <string>cydia</string>
-  <string>sileo</string>
-  <string>zbra</string>
-  <string>undecimus</string>
-</array>
-```
-
-Without these entries iOS always reports the schemes as unregistered, so that
-one check silently does nothing. Minimum deployment target: **iOS 12**. After
-adding the dependency, run `pod install` in `ios/` if your setup does not do it
-automatically.
+The repository is private: the machine (and CI) running `flutter pub get` needs
+GitHub access to it. FlyersSoft grants that access to your team.
 
 ---
 
-## Usage
+## 3. Platform setup
 
-### 0. Initialize with your license (required)
+### Android
 
-FlyersSoft issues every client a **package ID** (shared by all clients), a
-**client ID** and a **license key** (both unique to you). Call `initialize`
-once, before any check (for example in `main()` or your first screen):
+Nothing to do. The plugin's native library, the `INTERNET` permission (used to
+activate your license) and the package-visibility rules (used to detect known
+root-manager apps on Android 11+) are merged into your app automatically.
+
+### iOS
+
+1. Minimum deployment target: **iOS 12**. Run `pod install` in `ios/` if your
+   setup does not do it automatically.
+2. For the URL-scheme check to work, declare the jailbreak schemes in
+   `ios/Runner/Info.plist`:
+
+   ```xml
+   <key>LSApplicationQueriesSchemes</key>
+   <array>
+     <string>cydia</string>
+     <string>sileo</string>
+     <string>zbra</string>
+     <string>undecimus</string>
+   </array>
+   ```
+
+   Without these entries iOS always reports the schemes as unregistered, so
+   that one check silently does nothing. The other checks still work.
+
+---
+
+## 4. Activate your license
+
+Every check is locked until your license is activated. Activation is one call,
+`FlyersGuard.initialize`, made **once per app launch, before any check**.
+
+### Step 1 — Keep your credentials in one place
+
+Create a small config file in your app, for example `lib/license_config.dart`:
 
 ```dart
-final license = await FlyersGuard.initialize(
-  packageId: 'PKG-FLYERS-DSC',
-  clientId: 'CLIENT-XXX',
-  licenseKey: 'your-license-key',
-);
-if (!license.isValid) {
-  // license.reason: invalid_credentials | revoked | expired |
-  // app_not_allowed | network_error | server_error
+/// FlyersGuard license credentials issued by FlyersSoft.
+class LicenseConfig {
+  LicenseConfig._();
+
+  /// Package ID: the same for every client of the package.
+  static const String packageId = 'PKG-FLYERS-DSC';
+
+  /// Client ID: unique to your organisation.
+  static const String clientId = 'YOUR-CLIENT-ID';
+
+  /// License key issued to you by FlyersSoft.
+  static const String licenseKey = 'YOUR-LICENSE-KEY';
 }
 ```
 
-The credentials are passed to the native SDKs (Android AAR / iOS
-XCFramework), which validate them against the FlyersSoft license server and
-gate every check: until a valid license is confirmed, each check throws
-`FlyersGuardLicenseException` (native error code `LICENSE_INVALID`). The app's
-package name (Android) / bundle ID (iOS) is sent along, so a license can be
-locked to specific apps. After a `network_error`, call `initialize` again to
-retry. Requires network access; the AAR declares the Android `INTERNET`
-permission, which is merged into your app automatically.
+> Prefer not to commit the key? Inject it at build time instead, for example
+> `flutter build apk --dart-define=FLYERS_GUARD_KEY=...` together with
+> `static const String licenseKey = String.fromEnvironment('FLYERS_GUARD_KEY');`
 
-### 1. Run the checks
+### Step 2 — Call `initialize` before any check
 
-Import the package and call the check for the platform you are on. Android
-methods run on Android, iOS methods on iOS — guard with `Platform.isAndroid` /
-`Platform.isIOS` from `dart:io`.
+```dart
+import 'package:flyers_guard/flyers_guard.dart';
+
+import 'license_config.dart';
+
+final LicenseResult license = await FlyersGuard.initialize(
+  packageId: LicenseConfig.packageId,
+  clientId: LicenseConfig.clientId,
+  licenseKey: LicenseConfig.licenseKey,
+);
+```
+
+`initialize` contacts the FlyersSoft license server, which checks the
+package ID, client ID and license key together, plus your app's package name
+(Android) or bundle ID (iOS). It needs network access. It normally takes well
+under a second, and gives up after about 20 seconds on a very slow network.
+
+### Step 3 — Check the result
+
+`initialize` never throws for a rejected license; it returns a `LicenseResult`:
+
+```dart
+if (license.isValid) {
+  // Activated. The checks are now unlocked for the rest of this app session.
+  print('Licensed to ${license.clientName}, expires: ${license.expiresAt ?? 'never'}');
+} else {
+  // Not activated. license.reason says why (see the table below).
+  print('License not valid: ${license.reason}');
+}
+```
+
+| `license.reason` | What it means | What to do |
+|------------------|---------------|------------|
+| `invalid_credentials` | The package ID, client ID or license key is wrong, or one is empty. | Check the three values against what FlyersSoft sent you. |
+| `revoked` | Your license was revoked. | Contact FlyersSoft. |
+| `expired` | Your license has passed its expiry date. | Contact FlyersSoft to renew it. |
+| `app_not_allowed` | The license is locked to other apps; this app's package name / bundle ID is not registered. | Register this app ID (including flavour suffixes) with FlyersSoft. |
+| `network_error` | The license server could not be reached (offline, timeout, blocked network). | Call `initialize` again later, for example when connectivity returns or the user taps "Retry". |
+| `server_error` | The license server returned an unexpected response. | Retry later; contact FlyersSoft if it persists. |
+
+### How long activation lasts
+
+- The result is kept **in memory for the current app session**. Call
+  `initialize` again on every app launch; nothing is cached across launches.
+- Calling `initialize` again re-validates, and the **latest result wins** (a
+  later `network_error` locks the checks again until a retry succeeds).
+- `FlyersGuard.license` returns the last result (or `null` if `initialize`
+  has not been called yet), so other parts of your app can read it.
+
+---
+
+## 5. Run the security checks
+
+Once the license is valid, call the check for the platform you are on.
+Android methods run on Android, iOS methods on iOS; guard them with
+`Platform.isAndroid` / `Platform.isIOS` from `dart:io`.
 
 ```dart
 import 'dart:io' show Platform;
 import 'package:flyers_guard/flyers_guard.dart';
 
-Future<void> runSecurityCheck() async {
-  if (Platform.isAndroid) {
-    final bool rooted = await FlyersGuard.isDeviceRooted();
-    if (rooted) {
-      // Warn the user or block sensitive features.
-    }
-  } else if (Platform.isIOS) {
-    final bool jailbroken = await FlyersGuard.isDeviceJailbroken();
-    if (jailbroken) {
-      // Warn the user or block sensitive features.
-    }
-  }
+Future<bool> isDeviceCompromised() async {
+  if (Platform.isAndroid) return FlyersGuard.isDeviceRooted();
+  if (Platform.isIOS) return FlyersGuard.isDeviceJailbroken();
+  return false;
 }
 ```
 
+### If the license is not active
+
+Every check throws `FlyersGuardLicenseException` when `initialize` has not been
+called, has not finished, or did not return a valid license. Its `reason` is
+`not_initialized` or one of the reasons in the table above:
+
+```dart
+try {
+  final rooted = await FlyersGuard.isDeviceRooted();
+  // ...
+} on FlyersGuardLicenseException catch (e) {
+  // e.reason: not_initialized | invalid_credentials | revoked | expired |
+  //           app_not_allowed | network_error | server_error
+}
+```
+
+> Always `await` `initialize` before the first check. Starting a check while
+> activation is still in progress throws with `not_initialized`.
+
 ### Full per-check breakdown
 
-Use the report objects when you want to know *which* check fired and show it to
-the user.
+Use the report objects when you want to know *which* check fired, for example
+to show it to the user.
 
 **Android**
 
@@ -182,6 +264,158 @@ report.sandboxWriteViolationFound;   // bool
 report.cydiaUrlSchemeRegistered;     // bool
 report.suspiciousUrlSchemesFound;    // e.g. [cydia, sileo]
 ```
+
+---
+
+## 6. Complete example
+
+A minimal app that activates the license at startup, then runs the check for
+the current platform and shows the outcome, with a retry button for when the
+license could not be activated (for example while offline).
+
+```dart
+import 'dart:io' show Platform;
+
+import 'package:flutter/material.dart';
+import 'package:flyers_guard/flyers_guard.dart';
+
+import 'license_config.dart';
+
+void main() => runApp(const MaterialApp(home: SecurityCheckPage()));
+
+class SecurityCheckPage extends StatefulWidget {
+  const SecurityCheckPage({super.key});
+
+  @override
+  State<SecurityCheckPage> createState() => _SecurityCheckPageState();
+}
+
+class _SecurityCheckPageState extends State<SecurityCheckPage> {
+  String _status = 'Checking…';
+
+  @override
+  void initState() {
+    super.initState();
+    _run();
+  }
+
+  Future<void> _run() async {
+    setState(() => _status = 'Checking…');
+
+    // 1. Activate the license (once per launch; re-run until it is valid).
+    if (FlyersGuard.license?.isValid != true) {
+      final license = await FlyersGuard.initialize(
+        packageId: LicenseConfig.packageId,
+        clientId: LicenseConfig.clientId,
+        licenseKey: LicenseConfig.licenseKey,
+      );
+      if (!mounted) return;
+      if (!license.isValid) {
+        setState(() => _status = 'License not valid: ${license.reason}');
+        return;
+      }
+    }
+
+    // 2. Run the check for this platform.
+    try {
+      final compromised = Platform.isIOS
+          ? await FlyersGuard.isDeviceJailbroken()
+          : await FlyersGuard.isDeviceRooted();
+      if (!mounted) return;
+      setState(() => _status = compromised
+          ? 'This device is compromised.'
+          : 'This device looks secure.');
+    } on FlyersGuardLicenseException catch (e) {
+      if (!mounted) return;
+      setState(() => _status = 'License not valid: ${e.reason}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Device security')),
+      body: Center(child: Text(_status)),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _run,
+        child: const Icon(Icons.refresh),
+      ),
+    );
+  }
+}
+```
+
+---
+
+## 7. License reference
+
+### `FlyersGuard.initialize`
+
+```dart
+static Future<LicenseResult> initialize({
+  required String packageId,
+  required String clientId,
+  required String licenseKey,
+})
+```
+
+Activates the license for the current app session and returns the result.
+Never throws for a rejected license.
+
+### `LicenseResult`
+
+| Property | Type | Meaning |
+|----------|------|---------|
+| `isValid` | `bool` | `true` when the license was accepted and the checks are unlocked. |
+| `reason` | `String?` | Why it was rejected, when `isValid` is `false` (see the table in step 3). |
+| `clientName` | `String?` | The client name registered for your license. |
+| `clientId` | `String?` | The client ID the license belongs to. |
+| `expiresAt` | `DateTime?` | When the license expires, or `null` if it never does. |
+
+### `FlyersGuardLicenseException`
+
+Thrown by every check while no valid license is active.
+
+| Property | Type | Meaning |
+|----------|------|---------|
+| `reason` | `String` | `not_initialized`, or the `LicenseResult.reason` of the failed activation. |
+
+### What is sent to the license server
+
+Only the package ID, client ID, license key, and your app's package name
+(Android) / bundle ID (iOS), over HTTPS. No device identifiers, user data or
+check results are sent.
+
+---
+
+## 8. What the checks detect
+
+### Android — root detection (6 checks)
+
+| # | Check | What it looks at |
+|---|-------|-------------------|
+| 1 | SU binary existence | `su` program at `/system/bin/su`, `/xbin/su`, `/sbin/su` |
+| 2 | Known root-manager apps | Magisk, SuperSU, KingRoot / KingoRoot package IDs |
+| 3 | Shell `su` execution test | Tries to actually run `su` and gain elevated access |
+| 4 | System properties | `ro.debuggable`, `ro.secure`, `ro.build.tags` |
+| 5 | Build fingerprinting | `Build.TYPE`, `Build.TAGS`, `Build.FINGERPRINT` |
+| 6 | Verified boot state | `ro.boot.verifiedbootstate` → green / yellow / orange / red |
+
+### iOS — jailbreak detection (3 checks)
+
+| # | Check | What it looks at |
+|---|-------|-------------------|
+| 1 | File & path detection | Jailbreak apps and tooling — Cydia / Sileo / Zebra, MobileSubstrate, rootless `/var/jb`, `sshd` / `ssh` / `bash`, apt dirs |
+| 2 | Sandbox violation | Tries to write a file outside the app sandbox (`/private/jailbreak.test`) |
+| 3 | Custom URL scheme probing | Whether a jailbreak handler (`cydia`, `sileo`, `zbra`, `undecimus`) is registered |
+
+**The verdict.** On **iOS**, the device is reported as jailbroken if **any
+single check** fires. On **Android**, the verdict (`isRooted`) is driven by
+*hard* signals only (strong, low-false-positive evidence); *soft* signals
+(weak/ambiguous heuristics) are reported separately so a single weak heuristic
+can never lock out a legitimate user. A clean, unmodified retail device
+returns `false` / empty for every check. On the iOS Simulator the verdict is
+always `false` (see the Simulator note).
 
 ### What each value means
 
@@ -220,18 +454,38 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 ---
 
-## API summary
+## 9. API summary
 
-| Method | Platform | Returns |
-|--------|----------|---------|
-| `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` |
-| `FlyersGuard.isDeviceRooted()` | Android | `Future<bool>` |
-| `FlyersGuard.getRootCheckReport()` | Android | `Future<RootCheckReport>` |
-| `FlyersGuard.isDeviceJailbroken()` | iOS | `Future<bool>` |
-| `FlyersGuard.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` |
+| Method | Platform | Returns | Needs an active license |
+|--------|----------|---------|:-----------------------:|
+| `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` | — |
+| `FlyersGuard.license` | Both | `LicenseResult?` (last result) | — |
+| `FlyersGuard.isDeviceRooted()` | Android | `Future<bool>` | Yes |
+| `FlyersGuard.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
+| `FlyersGuard.isDeviceJailbroken()` | iOS | `Future<bool>` | Yes |
+| `FlyersGuard.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` | Yes |
 
-## Requirements
+---
+
+## 10. Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---------|----------------------|
+| `FlyersGuardLicenseException: not_initialized` | A check ran before `initialize` finished. `await FlyersGuard.initialize(...)` first. |
+| `invalid_credentials` | A typo or stray character in a credential, or the package ID / client ID / key do not belong together. Copy them again from what FlyersSoft sent. |
+| `app_not_allowed` on one build only | That build's app ID (for example a `.dev` or `.qa` flavour suffix) is not registered with your license. Send FlyersSoft the exact package name / bundle ID. |
+| `network_error` | The device is offline, or a firewall/VPN/proxy blocks HTTPS to the license server. Retry once connected. |
+| `MissingPluginException` | The app was not fully rebuilt after adding the package. Stop the app and run it again (hot reload is not enough); on iOS run `pod install`. |
+| iOS URL-scheme check never fires | Add the `LSApplicationQueriesSchemes` entries from [iOS setup](#ios). |
+
+For anything else, contact FlyersSoft with your **client ID** and the
+`license.reason` you see. Never send your license key by email or chat.
+
+---
+
+## 11. Requirements
 
 - Flutter `>= 3.10`, Dart `>= 3.0`
 - Android `minSdk 21`
 - iOS `12.0+`
+- Network access when the license is activated (each app launch)
