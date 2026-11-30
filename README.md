@@ -58,14 +58,14 @@ Your license may also be:
 ## 2. Install the package
 
 Add the dependency to your app's `pubspec.yaml`, pinned to the release tag
-FlyersSoft gives you:
+(`v0.2.0` is the first release with license support):
 
 ```yaml
 dependencies:
   flyers_guard:
     git:
       url: https://github.com/FlyersSoft-Mobile/flyers_guard_flutter.git
-      ref: v0.3.0 # the release tag FlyersSoft shares with you
+      ref: v0.2.0
 ```
 
 Then fetch it:
