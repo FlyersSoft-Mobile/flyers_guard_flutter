@@ -58,6 +58,17 @@ class RootedDetectorPlugin : FlutterPlugin, MethodCallHandler {
                 val projectNumber = call.argument<String>("projectNumber")?.toLongOrNull()
                 RootedDetector.isDeviceCompromised(context, backendUrl, projectNumber)
             }
+            "recordError" -> runOffThread(result) {
+                RootedDetector.recordError(
+                    context,
+                    call.argument<String>("type") ?: "UnknownError",
+                    call.argument<String>("message"),
+                    call.argument<String>("stackTrace"),
+                    call.argument<Boolean>("fatal") ?: false,
+                    call.argument<String>("source") ?: "flutter",
+                )
+                null
+            }
             else -> result.notImplemented()
         }
     }

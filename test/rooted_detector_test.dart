@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rooted_detector/rooted_detector.dart';
@@ -75,5 +76,43 @@ void main() {
       RootedDetector.getRootCheckReport(),
       throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'INTERNAL')),
     );
+  });
+
+  test('recordError forwards the error to the native crash log', () async {
+    mockNative((call) async => null);
+
+    await RootedDetector.recordError(StateError('boom'), StackTrace.fromString('#0 main'), fatal: true);
+
+    expect(calls.single.method, 'recordError');
+    expect(calls.single.arguments, {
+      'type': 'StateError',
+      'message': 'Bad state: boom',
+      'stackTrace': '#0 main',
+      'fatal': true,
+      'source': 'flutter',
+    });
+  });
+
+  test('recordError never throws', () async {
+    mockNative((call) async => throw PlatformException(code: 'INTERNAL'));
+    await RootedDetector.recordError(Exception('x'), null);
+    expect(calls.single.arguments['stackTrace'], isNull);
+  });
+
+  test('enableFlutterErrorReporting reports and chains Flutter errors', () async {
+    mockNative((call) async => null);
+    final original = FlutterError.onError;
+    FlutterErrorDetails? chained;
+    FlutterError.onError = (details) => chained = details;
+    addTearDown(() => FlutterError.onError = original);
+
+    RootedDetector.enableFlutterErrorReporting();
+    final details = FlutterErrorDetails(exception: ArgumentError('bad'), stack: StackTrace.empty);
+    FlutterError.onError!(details);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(chained, same(details));
+    expect(calls.single.method, 'recordError');
+    expect((calls.single.arguments as Map)['type'], 'ArgumentError');
   });
 }

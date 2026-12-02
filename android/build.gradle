@@ -40,5 +40,5 @@ android {
 dependencies {
     // Prebuilt, obfuscated detection SDK. Pulls its own Play Integrity
     // transitive dependency from the vendored POM.
-    implementation 'com.flyerssoft:rooted-detector-android:1.3.0'
+    implementation 'com.flyerssoft:rooted-detector-android:1.4.0'
 }

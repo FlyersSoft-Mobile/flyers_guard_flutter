@@ -1,6 +1,6 @@
 import Flutter
 import UIKit
-import FlyersGuard  // interim: vendored binary not yet rebuilt as RootedDetector
+import RootedDetector
 
 /// Method-channel bridge over the prebuilt RootedDetector iOS SDK. Holds no
 /// detection or license logic of its own -- calls are delegated to the
@@ -16,7 +16,7 @@ public class RootedDetectorPlugin: NSObject, FlutterPlugin {
     switch call.method {
     case "initialize":
       let args = call.arguments as? [String: Any] ?? [:]
-      FlyersGuard.initialize(
+      RootedDetector.initialize(
         packageId: args["packageId"] as? String ?? "",
         clientId: args["clientId"] as? String ?? "",
         licenseKey: args["licenseKey"] as? String ?? ""
@@ -24,9 +24,19 @@ public class RootedDetectorPlugin: NSObject, FlutterPlugin {
         DispatchQueue.main.async { result(license) }
       }
     case "getJailbreakCheckReport":
-      runOffMain(result) { try FlyersGuard.jailbreakCheckReport() }
+      runOffMain(result) { try RootedDetector.jailbreakCheckReport() }
     case "isDeviceCompromised":
-      runOffMain(result) { try FlyersGuard.isDeviceCompromised() }
+      runOffMain(result) { try RootedDetector.isDeviceCompromised() }
+    case "recordError":
+      let args = call.arguments as? [String: Any] ?? [:]
+      RootedDetector.recordError(
+        type: args["type"] as? String ?? "UnknownError",
+        message: args["message"] as? String,
+        stackTrace: args["stackTrace"] as? String,
+        fatal: args["fatal"] as? Bool ?? false,
+        source: args["source"] as? String ?? "flutter"
+      )
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -39,8 +49,8 @@ public class RootedDetectorPlugin: NSObject, FlutterPlugin {
       let reply: Any
       do {
         reply = try block()
-      } catch let error as FlyersGuardLicenseError {
-        reply = FlutterError(code: FlyersGuardLicenseError.code, message: error.reason, details: error.reason)
+      } catch let error as RootedDetectorLicenseError {
+        reply = FlutterError(code: RootedDetectorLicenseError.code, message: error.reason, details: error.reason)
       } catch {
         reply = FlutterError(code: "INTERNAL", message: error.localizedDescription, details: nil)
       }

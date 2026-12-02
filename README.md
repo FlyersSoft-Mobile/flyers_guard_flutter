@@ -24,9 +24,10 @@ guide walks you through the whole integration.
 6. [Complete example](#6-complete-example)
 7. [License reference](#7-license-reference)
 8. [What the checks detect](#8-what-the-checks-detect)
-9. [API summary](#9-api-summary)
-10. [Troubleshooting](#10-troubleshooting)
-11. [Requirements](#11-requirements)
+9. [Crash reporting](#9-crash-reporting)
+10. [API summary](#10-api-summary)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Requirements](#12-requirements)
 
 ---
 
@@ -454,7 +455,44 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 ---
 
-## 9. API summary
+## 9. Crash reporting
+
+Once `initialize` has been called, crashes in your app are logged to the
+FlyersSoft crash log, so FlyersSoft can see and fix problems on your users'
+devices.
+
+- **Native crashes are captured automatically:** uncaught Android
+  exceptions, and on iOS uncaught `NSException`s and fatal signals (including
+  Swift traps such as `fatalError` or a failed force unwrap).
+- **Dart errors** do not crash the app, so they are only reported if you
+  forward them. Do it in one line at startup:
+
+  ```dart
+  void main() {
+    WidgetsFlutterBinding.ensureInitialized();
+    RootedDetector.enableFlutterErrorReporting();
+    runApp(const MyApp());
+  }
+  ```
+
+  This reports uncaught Flutter framework errors (`FlutterError.onError`) and
+  uncaught asynchronous errors (`PlatformDispatcher.onError`). Handlers you
+  (or Firebase Crashlytics) installed before it are still called.
+- **Report your own errors** with
+  `RootedDetector.recordError(error, stackTrace, fatal: false)`.
+- **When reports are sent:** a crash is saved on the device and uploaded
+  after the next **valid** `initialize` (normally the next launch). Without a
+  valid license nothing is uploaded; reports wait on the device (up to 20).
+- **What is sent:** error type, message and stack trace, whether it was
+  fatal, the thread, your app ID / version / build, OS version, device model
+  and SDK version, plus your license credentials. No user identifiers.
+- **App Store:** the iOS framework's privacy manifest declares *Crash Data*
+  (not linked to the user, not used for tracking). Declare the same in your
+  App Store privacy answers.
+
+---
+
+## 10. API summary
 
 | Method | Platform | Returns | Needs an active license |
 |--------|----------|---------|:-----------------------:|
@@ -464,10 +502,12 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 | `RootedDetector.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
 | `RootedDetector.isDeviceJailbroken()` | iOS | `Future<bool>` | Yes |
 | `RootedDetector.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` | Yes |
+| `RootedDetector.enableFlutterErrorReporting()` | Both | `void` | No (uploads need one) |
+| `RootedDetector.recordError(error, stackTrace, fatal:)` | Both | `Future<void>` | No (uploads need one) |
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Symptom | Likely cause and fix |
 |---------|----------------------|
@@ -483,7 +523,7 @@ For anything else, contact FlyersSoft with your **client ID** and the
 
 ---
 
-## 11. Requirements
+## 12. Requirements
 
 - Flutter `>= 3.10`, Dart `>= 3.0`
 - Android `minSdk 21`

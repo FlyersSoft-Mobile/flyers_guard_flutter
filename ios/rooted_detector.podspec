@@ -16,7 +16,7 @@ detection source is distributed in this package.
   s.platform = :ios, '12.0'
 
   # Prebuilt detection SDK, vendored as a binary XCFramework.
-  s.vendored_frameworks = 'Frameworks/FlyersGuard.xcframework'
+  s.vendored_frameworks = 'Frameworks/RootedDetector.xcframework'
 
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.0'

@@ -7,6 +7,9 @@
 /// already decided.
 library rooted_detector;
 
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/foundation.dart' show FlutterError, FlutterErrorDetails, FlutterExceptionHandler;
 import 'package:flutter/services.dart';
 
 const MethodChannel _channel = MethodChannel('rooted_detector');
@@ -239,5 +242,63 @@ class RootedDetector {
       'projectNumber': projectNumber ?? '',
     });
     return result ?? false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Crash reporting
+  //
+  // Native crashes (Android uncaught exceptions; iOS uncaught NSExceptions and
+  // fatal signals) are captured by the native SDKs automatically once
+  // [initialize] has been called, and uploaded to the FlyersSoft crash log
+  // while a valid license is held. Dart errors do not crash the process, so
+  // they are only reported if you forward them -- see
+  // [enableFlutterErrorReporting] and [recordError].
+  // ---------------------------------------------------------------------------
+
+  static bool _flutterErrorReportingEnabled = false;
+
+  /// Reports uncaught Flutter framework errors ([FlutterError.onError]) and
+  /// uncaught asynchronous Dart errors ([PlatformDispatcher.onError]) to the
+  /// FlyersSoft crash log. Handlers that were already installed (for example
+  /// Firebase Crashlytics) are still called. Call once, after
+  /// `WidgetsFlutterBinding.ensureInitialized()`; later calls do nothing.
+  static void enableFlutterErrorReporting() {
+    if (_flutterErrorReportingEnabled) return;
+    _flutterErrorReportingEnabled = true;
+
+    final FlutterExceptionHandler? previousFlutterHandler = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      recordError(details.exception, details.stack);
+      if (previousFlutterHandler != null) {
+        previousFlutterHandler(details);
+      } else {
+        FlutterError.presentError(details);
+      }
+    };
+
+    final dispatcher = PlatformDispatcher.instance;
+    final previousDispatcherHandler = dispatcher.onError;
+    dispatcher.onError = (Object error, StackTrace stack) {
+      recordError(error, stack);
+      return previousDispatcherHandler?.call(error, stack) ?? false;
+    };
+  }
+
+  /// Records [error] as a crash report in the FlyersSoft crash log. The
+  /// report is stored natively and uploaded while a valid license is held,
+  /// so it is not lost if the app is offline or not yet licensed. Set
+  /// [fatal] if the error ended the session. Never throws.
+  static Future<void> recordError(Object error, StackTrace? stackTrace, {bool fatal = false}) async {
+    try {
+      await _channel.invokeMethod<void>('recordError', <String, Object?>{
+        'type': error.runtimeType.toString(),
+        'message': error.toString(),
+        'stackTrace': stackTrace?.toString(),
+        'fatal': fatal,
+        'source': 'flutter',
+      });
+    } catch (_) {
+      // Reporting must never throw into the app.
+    }
   }
 }

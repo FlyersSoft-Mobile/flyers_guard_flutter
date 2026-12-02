@@ -1,3 +1,9 @@
+## 0.4.0
+- Crash reporting to the FlyersSoft crash log (Supabase `log_crash`, license-checked). Native crashes are captured automatically once `initialize` has been called (Android uncaught exceptions; iOS uncaught `NSException`s and fatal signals) and uploaded after the next valid `initialize`. Previously installed crash handlers are chained.
+- New `RootedDetector.enableFlutterErrorReporting()` (forwards uncaught Flutter / Dart errors) and `RootedDetector.recordError(error, stackTrace, fatal:)`.
+- Android: vendored AAR `rooted-detector-android` 1.4.0.
+- iOS: vendored framework is now `RootedDetector.xcframework` 0.3.0 (built by the `rooted_detector_ios` CI); the bridge imports `RootedDetector`.
+
 ## 0.3.0
 - **Breaking:** renamed from `flyers_guard` to `rooted_detector`. Dart package `rooted_detector` (`import 'package:rooted_detector/rooted_detector.dart';`), entry class `RootedDetector`, license exception `RootedDetectorLicenseException`, method channel `rooted_detector`, plugin class `RootedDetectorPlugin` (Android package `com.flyerssoft.rooted_detector`).
 - Android: vendored AAR is now `com.flyerssoft:rooted-detector-android:1.3.0` (rebuilt from `rooted_detector_android`; public class `com.flyerssoft.rooteddetector.RootedDetector`).
