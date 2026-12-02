@@ -10,7 +10,7 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 @_inheritsConvenienceInitializers @objc final public class RootedDetector : ObjectiveC.NSObject {
-  @objc(initializeWithPackageId:clientId:licenseKey:completion:) public static func initialize(packageId: Swift.String, clientId: Swift.String, licenseKey: Swift.String, completion: @escaping ([Swift.String : Any]) -> Swift.Void)
+  @objc(initializeWithLicenseId:licenseKey:completion:) public static func initialize(licenseId: Swift.String, licenseKey: Swift.String, completion: @escaping ([Swift.String : Any]) -> Swift.Void)
   @objc public static var license: [Swift.String : Any]? {
     @objc get
   }

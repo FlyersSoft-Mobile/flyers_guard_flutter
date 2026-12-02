@@ -17,8 +17,7 @@ public class RootedDetectorPlugin: NSObject, FlutterPlugin {
     case "initialize":
       let args = call.arguments as? [String: Any] ?? [:]
       RootedDetector.initialize(
-        packageId: args["packageId"] as? String ?? "",
-        clientId: args["clientId"] as? String ?? "",
+        licenseId: args["licenseId"] as? String ?? "",
         licenseKey: args["licenseKey"] as? String ?? ""
       ) { license in
         DispatchQueue.main.async { result(license) }

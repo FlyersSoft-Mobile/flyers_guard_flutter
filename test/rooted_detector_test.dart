@@ -22,26 +22,32 @@ void main() {
     mockNative((call) async => {
           'isValid': true,
           'reason': null,
-          'clientName': 'Lifetime Client',
-          'clientId': 'CLIENT-LIFETIME',
+          'licenseId': '1dd2663b-d744-483f-9751-c3b66dab6fa6',
+          'clientName': 'Flyers Soft (Demo)',
+          'clientCode': 'FLYERS-DEMO',
+          'projectCode': 'DEMO-LIFETIME',
+          'projectName': 'Demo - Lifetime',
+          'licenseType': 'lifetime',
           'expiresAt': null,
         });
 
     final license = await RootedDetector.initialize(
-      packageId: 'PKG-FLYERS-DSC',
-      clientId: 'CLIENT-LIFETIME',
+      licenseId: '1dd2663b-d744-483f-9751-c3b66dab6fa6',
       licenseKey: 'key',
     );
 
     expect(calls.single.method, 'initialize');
     expect(calls.single.arguments, {
-      'packageId': 'PKG-FLYERS-DSC',
-      'clientId': 'CLIENT-LIFETIME',
+      'licenseId': '1dd2663b-d744-483f-9751-c3b66dab6fa6',
       'licenseKey': 'key',
     });
     expect(license.isValid, isTrue);
-    expect(license.clientName, 'Lifetime Client');
-    expect(license.clientId, 'CLIENT-LIFETIME');
+    expect(license.licenseId, '1dd2663b-d744-483f-9751-c3b66dab6fa6');
+    expect(license.clientName, 'Flyers Soft (Demo)');
+    expect(license.clientCode, 'FLYERS-DEMO');
+    expect(license.projectCode, 'DEMO-LIFETIME');
+    expect(license.projectName, 'Demo - Lifetime');
+    expect(license.licenseType, 'lifetime');
     expect(license.expiresAt, isNull);
     expect(RootedDetector.license, same(license));
   });
@@ -49,7 +55,7 @@ void main() {
   test('initialize maps a rejected license and its expiry', () async {
     mockNative((call) async => {'isValid': false, 'reason': 'expired', 'expiresAt': '2026-01-01T00:00:00Z'});
 
-    final license = await RootedDetector.initialize(packageId: 'P', clientId: 'C', licenseKey: 'K');
+    final license = await RootedDetector.initialize(licenseId: 'L', licenseKey: 'K');
 
     expect(license.isValid, isFalse);
     expect(license.reason, 'expired');

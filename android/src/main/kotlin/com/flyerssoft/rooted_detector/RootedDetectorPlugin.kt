@@ -45,8 +45,7 @@ class RootedDetectorPlugin : FlutterPlugin, MethodCallHandler {
             "initialize" -> runOffThread(result) {
                 RootedDetector.initialize(
                     context,
-                    call.argument<String>("packageId") ?: "",
-                    call.argument<String>("clientId") ?: "",
+                    call.argument<String>("licenseId") ?: "",
                     call.argument<String>("licenseKey") ?: "",
                 ).toMap()
             }

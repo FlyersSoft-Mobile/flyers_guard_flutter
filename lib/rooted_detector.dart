@@ -17,8 +17,8 @@ const MethodChannel _channel = MethodChannel('rooted_detector');
 /// Error code the native SDKs use when no valid license is held.
 const String _licenseErrorCode = 'LICENSE_INVALID';
 
-/// Result of validating a package ID + client ID + license key. Decided by
-/// the native SDK, which calls the FlyersSoft license server.
+/// Result of validating a license ID + license key. Decided by the native
+/// SDK, which calls the FlyersSoft license server (`validate_license`).
 class LicenseResult {
   const LicenseResult._(this._m);
   final Map<dynamic, dynamic> _m;
@@ -27,15 +27,28 @@ class LicenseResult {
   bool get isValid => _m['isValid'] as bool? ?? false;
 
   /// Why validation failed, when [isValid] is `false`. One of
-  /// `invalid_credentials`, `revoked`, `expired`, `app_not_allowed`,
-  /// `network_error`, `server_error`.
+  /// `invalid_credentials`, `package_mismatch`, `package_inactive`,
+  /// `revoked`, `expired`, `project_inactive`, `client_inactive`,
+  /// `app_not_allowed`, `network_error`, `server_error`.
   String? get reason => _m['reason'] as String?;
+
+  /// The license ID that was validated.
+  String? get licenseId => _m['licenseId'] as String?;
 
   /// The client name registered for this license.
   String? get clientName => _m['clientName'] as String?;
 
-  /// The client ID this license belongs to.
-  String? get clientId => _m['clientId'] as String?;
+  /// The client code registered for this license.
+  String? get clientCode => _m['clientCode'] as String?;
+
+  /// The project code the license belongs to.
+  String? get projectCode => _m['projectCode'] as String?;
+
+  /// The project name the license belongs to.
+  String? get projectName => _m['projectName'] as String?;
+
+  /// `trial`, `subscription` or `lifetime`.
+  String? get licenseType => _m['licenseType'] as String?;
 
   /// When the license expires, or `null` if it never does.
   DateTime? get expiresAt {
@@ -45,7 +58,8 @@ class LicenseResult {
 
   @override
   String toString() => isValid
-      ? 'LicenseResult(valid, client: $clientName ($clientId), expiresAt: $expiresAt)'
+      ? 'LicenseResult(valid, client: $clientName ($clientCode), project: $projectCode, '
+          'type: $licenseType, expiresAt: $expiresAt)'
       : 'LicenseResult(invalid, reason: $reason)';
 }
 
@@ -174,8 +188,8 @@ class JailbreakCheckReport {
 
 /// Entry point. Pure pass-through to the native binaries.
 ///
-/// Call [initialize] with the package ID, client ID and license key you were
-/// issued before using any check. The native SDK validates the license and,
+/// Call [initialize] with the license ID and license key you were issued
+/// before using any check. The native SDK validates the license and,
 /// until it confirms a valid one, every check throws
 /// [RootedDetectorLicenseException].
 class RootedDetector {
@@ -186,23 +200,20 @@ class RootedDetector {
   /// The result of the last [initialize] call, or `null` if never called.
   static LicenseResult? get license => _license;
 
-  /// Validates [packageId], [clientId] and [licenseKey] with the FlyersSoft
-  /// license server (natively, in the Android AAR / iOS XCFramework). All
-  /// clients of a package share the same [packageId]; each client has its
-  /// own [clientId] and [licenseKey]. The app's package name (Android) /
-  /// bundle ID (iOS) is sent too, so a license can be locked to specific
-  /// apps.
+  /// Validates [licenseId] (a UUID) and [licenseKey] with the FlyersSoft
+  /// license server (natively, in the Android AAR / iOS XCFramework). The
+  /// license must be for this SDK's package, and this app's package name
+  /// (Android) / bundle ID (iOS), including any flavor suffix, must be
+  /// registered for the license's project.
   ///
   /// Never throws for a rejected license; check [LicenseResult.isValid].
   /// Calling it again re-validates (for example after a `network_error`).
   static Future<LicenseResult> initialize({
-    required String packageId,
-    required String clientId,
+    required String licenseId,
     required String licenseKey,
   }) async {
     final result = await _channel.invokeMethod<Map<dynamic, dynamic>>('initialize', {
-      'packageId': packageId,
-      'clientId': clientId,
+      'licenseId': licenseId,
       'licenseKey': licenseKey,
     });
     return _license = LicenseResult._(result ?? const {'reason': 'server_error'});

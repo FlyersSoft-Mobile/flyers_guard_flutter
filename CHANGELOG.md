@@ -1,3 +1,9 @@
+## 0.5.0
+- **Breaking:** licensing moved to the redesigned FlyersSoft licence database (`validate_license`). `RootedDetector.initialize(licenseId:, licenseKey:)` replaces `initialize(packageId:, clientId:, licenseKey:)`; the package code `PKG-FLYERS-DSC` is built into the SDKs.
+- `LicenseResult` adds `licenseId`, `clientCode`, `projectCode`, `projectName` and `licenseType`; `clientId` is removed (use `clientCode`). New `reason` values: `package_mismatch`, `package_inactive`, `project_inactive`, `client_inactive`.
+- Crash reports are uploaded with the license ID + key to the new `log_crash` (stored in `crash_reports`, linked to the license).
+- Android: vendored AAR `rooted-detector-android` 1.5.0. iOS: vendored `RootedDetector.xcframework` 0.4.0.
+
 ## 0.4.0
 - Crash reporting to the FlyersSoft crash log (Supabase `log_crash`, license-checked). Native crashes are captured automatically once `initialize` has been called (Android uncaught exceptions; iOS uncaught `NSException`s and fatal signals) and uploaded after the next valid `initialize`. Previously installed crash handlers are chained.
 - New `RootedDetector.enableFlutterErrorReporting()` (forwards uncaught Flutter / Dart errors) and `RootedDetector.recordError(error, stackTrace, fatal:)`.

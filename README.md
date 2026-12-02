@@ -33,20 +33,21 @@ guide walks you through the whole integration.
 
 ## 1. Before you start: your license credentials
 
-When your license is created, FlyersSoft gives you three values:
+When your license is issued, FlyersSoft gives you two values:
 
 | Credential | Example | Notes |
 |------------|---------|-------|
-| **Package ID** | `PKG-FLYERS-DSC` | Identifies this package. The same for every client. |
-| **Client ID** | `CLIENT-ACME` | Unique to your organisation. |
-| **License key** | `3ac7e8…` (48 hex characters) | Unique to you. Shown **once** when your license is created — store it safely. |
+| **License ID** | `1dd2663b-d744-483f-9751-c3b66dab6fa6` (a UUID) | Identifies your license. |
+| **License key** | `5d3577…` (48 hex characters) | Unique to the license. Shown **once** when it is issued — store it safely. |
 
-Your license may also be:
+The package (`PKG-FLYERS-DSC`) is built into this SDK; you don't pass it.
 
-- **time-limited** (it has an expiry date), and/or
-- **locked to specific apps** — only the Android package names / iOS bundle IDs
-  you registered with FlyersSoft can activate it. If your app has several
-  flavours (for example `com.acme.app`, `com.acme.app.dev`,
+Your license belongs to one of your **projects**, and is:
+
+- **trial**, **subscription** (both have an expiry date) or **lifetime**;
+- **locked to your project's apps** — only the Android package names / iOS
+  bundle IDs registered for the project can activate it. If your app has
+  several flavours (for example `com.acme.app`, `com.acme.app.dev`,
   `com.acme.app.qa`), register **every** ID you ship, or the unregistered
   ones are rejected with `app_not_allowed`.
 
@@ -120,24 +121,17 @@ Every check is locked until your license is activated. Activation is one call,
 Create a small config file in your app, for example `lib/license_config.dart`:
 
 ```dart
-/// RootedDetector license credentials issued by FlyersSoft.
+/// RootedDetector license credentials issued by FlyersSoft, injected at
+/// build time so the key is not committed:
+///   flutter run --dart-define=ROOTED_DETECTOR_LICENSE_ID=... \
+///               --dart-define=ROOTED_DETECTOR_KEY=...
 class LicenseConfig {
   LicenseConfig._();
 
-  /// Package ID: the same for every client of the package.
-  static const String packageId = 'PKG-FLYERS-DSC';
-
-  /// Client ID: unique to your organisation.
-  static const String clientId = 'YOUR-CLIENT-ID';
-
-  /// License key issued to you by FlyersSoft.
-  static const String licenseKey = 'YOUR-LICENSE-KEY';
+  static const String licenseId = String.fromEnvironment('ROOTED_DETECTOR_LICENSE_ID');
+  static const String licenseKey = String.fromEnvironment('ROOTED_DETECTOR_KEY');
 }
 ```
-
-> Prefer not to commit the key? Inject it at build time instead, for example
-> `flutter build apk --dart-define=ROOTED_DETECTOR_KEY=...` together with
-> `static const String licenseKey = String.fromEnvironment('ROOTED_DETECTOR_KEY');`
 
 ### Step 2 — Call `initialize` before any check
 
@@ -147,15 +141,15 @@ import 'package:rooted_detector/rooted_detector.dart';
 import 'license_config.dart';
 
 final LicenseResult license = await RootedDetector.initialize(
-  packageId: LicenseConfig.packageId,
-  clientId: LicenseConfig.clientId,
+  licenseId: LicenseConfig.licenseId,
   licenseKey: LicenseConfig.licenseKey,
 );
 ```
 
 `initialize` contacts the FlyersSoft license server, which checks the
-package ID, client ID and license key together, plus your app's package name
-(Android) or bundle ID (iOS). It needs network access. It normally takes well
+license ID and key, that the license is for this package and still active,
+and that your app's package name (Android) or bundle ID (iOS) is registered
+for the license's project. It needs network access. It normally takes well
 under a second, and gives up after about 20 seconds on a very slow network.
 
 ### Step 3 — Check the result
@@ -165,7 +159,8 @@ under a second, and gives up after about 20 seconds on a very slow network.
 ```dart
 if (license.isValid) {
   // Activated. The checks are now unlocked for the rest of this app session.
-  print('Licensed to ${license.clientName}, expires: ${license.expiresAt ?? 'never'}');
+  print('Licensed to ${license.clientName} (${license.projectCode}, ${license.licenseType}), '
+      'expires: ${license.expiresAt ?? 'never'}');
 } else {
   // Not activated. license.reason says why (see the table below).
   print('License not valid: ${license.reason}');
@@ -174,10 +169,14 @@ if (license.isValid) {
 
 | `license.reason` | What it means | What to do |
 |------------------|---------------|------------|
-| `invalid_credentials` | The package ID, client ID or license key is wrong, or one is empty. | Check the three values against what FlyersSoft sent you. |
+| `invalid_credentials` | The license ID or key is wrong or empty, or the license ID is not a UUID. | Check both values against what FlyersSoft sent you. |
+| `package_mismatch` | The license is for a different FlyersSoft package. | Use the license issued for this package. |
+| `package_inactive` | This package has been deactivated by FlyersSoft. | Contact FlyersSoft. |
 | `revoked` | Your license was revoked. | Contact FlyersSoft. |
 | `expired` | Your license has passed its expiry date. | Contact FlyersSoft to renew it. |
-| `app_not_allowed` | The license is locked to other apps; this app's package name / bundle ID is not registered. | Register this app ID (including flavour suffixes) with FlyersSoft. |
+| `project_inactive` | The project your license belongs to has been deactivated. | Contact FlyersSoft. |
+| `client_inactive` | Your client account has been suspended. | Contact FlyersSoft. |
+| `app_not_allowed` | This app's package name / bundle ID is not registered for the license's project. | Register this app ID (including flavour suffixes) with FlyersSoft. |
 | `network_error` | The license server could not be reached (offline, timeout, blocked network). | Call `initialize` again later, for example when connectivity returns or the user taps "Retry". |
 | `server_error` | The license server returned an unexpected response. | Retry later; contact FlyersSoft if it persists. |
 
@@ -306,8 +305,7 @@ class _SecurityCheckPageState extends State<SecurityCheckPage> {
     // 1. Activate the license (once per launch; re-run until it is valid).
     if (RootedDetector.license?.isValid != true) {
       final license = await RootedDetector.initialize(
-        packageId: LicenseConfig.packageId,
-        clientId: LicenseConfig.clientId,
+        licenseId: LicenseConfig.licenseId,
         licenseKey: LicenseConfig.licenseKey,
       );
       if (!mounted) return;
@@ -354,8 +352,7 @@ class _SecurityCheckPageState extends State<SecurityCheckPage> {
 
 ```dart
 static Future<LicenseResult> initialize({
-  required String packageId,
-  required String clientId,
+  required String licenseId,
   required String licenseKey,
 })
 ```
@@ -369,8 +366,12 @@ Never throws for a rejected license.
 |----------|------|---------|
 | `isValid` | `bool` | `true` when the license was accepted and the checks are unlocked. |
 | `reason` | `String?` | Why it was rejected, when `isValid` is `false` (see the table in step 3). |
+| `licenseId` | `String?` | The license ID that was validated. |
 | `clientName` | `String?` | The client name registered for your license. |
-| `clientId` | `String?` | The client ID the license belongs to. |
+| `clientCode` | `String?` | Your client code. |
+| `projectCode` | `String?` | The project the license belongs to. |
+| `projectName` | `String?` | The project's name. |
+| `licenseType` | `String?` | `trial`, `subscription` or `lifetime`. |
 | `expiresAt` | `DateTime?` | When the license expires, or `null` if it never does. |
 
 ### `RootedDetectorLicenseException`
@@ -383,8 +384,8 @@ Thrown by every check while no valid license is active.
 
 ### What is sent to the license server
 
-Only the package ID, client ID, license key, and your app's package name
-(Android) / bundle ID (iOS), over HTTPS. No device identifiers, user data or
+Only the license ID, license key, the package code, and your app's package
+name (Android) / bundle ID (iOS), over HTTPS. No device identifiers, user data or
 check results are sent.
 
 ---
@@ -496,7 +497,7 @@ devices.
 
 | Method | Platform | Returns | Needs an active license |
 |--------|----------|---------|:-----------------------:|
-| `RootedDetector.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` | — |
+| `RootedDetector.initialize(licenseId:, licenseKey:)` | Both | `Future<LicenseResult>` | — |
 | `RootedDetector.license` | Both | `LicenseResult?` (last result) | — |
 | `RootedDetector.isDeviceRooted()` | Android | `Future<bool>` | Yes |
 | `RootedDetector.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
@@ -512,13 +513,13 @@ devices.
 | Symptom | Likely cause and fix |
 |---------|----------------------|
 | `RootedDetectorLicenseException: not_initialized` | A check ran before `initialize` finished. `await RootedDetector.initialize(...)` first. |
-| `invalid_credentials` | A typo or stray character in a credential, or the package ID / client ID / key do not belong together. Copy them again from what FlyersSoft sent. |
+| `invalid_credentials` | A typo or stray character in the license ID or key, or the two do not belong together. Copy them again from what FlyersSoft sent. |
 | `app_not_allowed` on one build only | That build's app ID (for example a `.dev` or `.qa` flavour suffix) is not registered with your license. Send FlyersSoft the exact package name / bundle ID. |
 | `network_error` | The device is offline, or a firewall/VPN/proxy blocks HTTPS to the license server. Retry once connected. |
 | `MissingPluginException` | The app was not fully rebuilt after adding the package. Stop the app and run it again (hot reload is not enough); on iOS run `pod install`. |
 | iOS URL-scheme check never fires | Add the `LSApplicationQueriesSchemes` entries from [iOS setup](#ios). |
 
-For anything else, contact FlyersSoft with your **client ID** and the
+For anything else, contact FlyersSoft with your **license ID** and the
 `license.reason` you see. Never send your license key by email or chat.
 
 ---

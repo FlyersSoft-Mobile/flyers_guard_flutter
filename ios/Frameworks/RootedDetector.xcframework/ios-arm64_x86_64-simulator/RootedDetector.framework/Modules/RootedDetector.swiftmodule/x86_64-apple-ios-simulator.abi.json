@@ -60,18 +60,12 @@
           {
             "kind": "Function",
             "name": "initialize",
-            "printedName": "initialize(packageId:clientId:licenseKey:completion:)",
+            "printedName": "initialize(licenseId:licenseKey:completion:)",
             "children": [
               {
                 "kind": "TypeNominal",
                 "name": "Void",
                 "printedName": "()"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "usr": "s:SS"
               },
               {
                 "kind": "TypeNominal",
@@ -118,11 +112,11 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)initializeWithPackageId:clientId:licenseKey:completion:",
-            "mangledName": "$s14RootedDetectorAAC10initialize9packageId06clientE010licenseKey10completionySS_S2SySDySSypGctFZ",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)initializeWithLicenseId:licenseKey:completion:",
+            "mangledName": "$s14RootedDetectorAAC10initialize9licenseId0D3Key10completionySS_SSySDySSypGctFZ",
             "moduleName": "RootedDetector",
             "static": true,
-            "objc_name": "initializeWithPackageId:clientId:licenseKey:completion:",
+            "objc_name": "initializeWithLicenseId:licenseKey:completion:",
             "declAttributes": [
               "Final",
               "AccessControl",
@@ -806,35 +800,35 @@
     {
       "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "BooleanLiteral",
-      "offset": 5408,
+      "offset": 5442,
       "length": 5,
       "value": "false"
     },
     {
       "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "StringLiteral",
-      "offset": 5440,
+      "offset": 5474,
       "length": 6,
       "value": "\"host\""
     },
     {
       "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "Array",
-      "offset": 8304,
+      "offset": 8338,
       "length": 365,
       "value": "[\"\/Applications\/Cydia.app\", \"\/Applications\/Sileo.app\", \"\/Applications\/Zebra.app\", \"\/Library\/MobileSubstrate\/MobileSubstrate.dylib\", \"\/Library\/MobileSubstrate\/DynamicLibraries\", \"\/var\/jb\", \"\/usr\/sbin\/sshd\", \"\/usr\/bin\/ssh\", \"\/bin\/bash\", \"\/etc\/apt\", \"\/private\/var\/lib\/apt\"]"
     },
     {
       "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "Array",
-      "offset": 10187,
+      "offset": 10221,
       "length": 39,
       "value": "[\"cydia\", \"sileo\", \"zbra\", \"undecimus\"]"
     },
     {
       "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "StringLiteral",
-      "offset": 11660,
+      "offset": 11694,
       "length": 17,
       "value": "\"LICENSE_INVALID\""
     }
