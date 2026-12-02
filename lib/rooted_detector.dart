@@ -1,15 +1,15 @@
-/// Thin Dart bridge over the prebuilt FlyersGuard native SDKs (an Android AAR
+/// Thin Dart bridge over the prebuilt RootedDetector native SDKs (an Android AAR
 /// and an iOS XCFramework).
 ///
 /// This file contains **no detection logic**. Every check, every verdict and
 /// the Play Integrity flow run inside the compiled binaries; the classes here
 /// only forward method-channel calls and expose the booleans the native side
 /// already decided.
-library flyers_guard;
+library rooted_detector;
 
 import 'package:flutter/services.dart';
 
-const MethodChannel _channel = MethodChannel('flyers_guard');
+const MethodChannel _channel = MethodChannel('rooted_detector');
 
 /// Android system-property findings (values and verdicts decided natively).
 class SystemPropertiesFindings {
@@ -110,8 +110,8 @@ class JailbreakCheckReport {
 }
 
 /// Entry point. Pure pass-through to the native binaries.
-class FlyersGuard {
-  FlyersGuard._();
+class RootedDetector {
+  RootedDetector._();
 
   /// Android: the full root-check report, decided natively.
   static Future<RootCheckReport> getRootCheckReport() async {

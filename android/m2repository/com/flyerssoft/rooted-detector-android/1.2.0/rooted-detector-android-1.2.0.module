@@ -2,8 +2,8 @@
   "formatVersion": "1.1",
   "component": {
     "group": "com.flyerssoft",
-    "module": "flyers-guard-android",
-    "version": "1.1.0",
+    "module": "rooted-detector-android",
+    "version": "1.2.0",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -33,13 +33,13 @@
       ],
       "files": [
         {
-          "name": "flyers-guard-android-1.1.0.aar",
-          "url": "flyers-guard-android-1.1.0.aar",
-          "size": 13607,
-          "sha512": "ff320d04e7ae0d8de855159db9a0a1e5da8a9f6ae813745dba6671a72ba723bc180c7fdd509d2bebe9b6924083f14a70ae9d64524e8dd8f7ceb89b42da62f1cc",
-          "sha256": "0a0ab95216626a94846c6dc6a6528c78b06cd7b0f3ec30c5b9827c360d8e195b",
-          "sha1": "23deb85b95a39afc7d4f5c7580296032e1b6fd4b",
-          "md5": "56ce7e64a14997b6c23a9fcdf34c3336"
+          "name": "rooted-detector-android-1.2.0.aar",
+          "url": "rooted-detector-android-1.2.0.aar",
+          "size": 30986,
+          "sha512": "9438deb9e02915d6c074a9bcf044db541ba7ebe00cbd715ba3a1533ea79a71fc92fec9d07c48d7796ef594227bef38eaecca839ce79d4e3aa624d11110750bff",
+          "sha256": "9e1997e8ca66f77ac42e355c72a214d1d34595a7c115bb15f6ee9789b4b8a38c",
+          "sha1": "ff489b9fbd3faa67b396cb72e4a1bc9f06fccdbe",
+          "md5": "64250312f58626f4b93e8ddd1189389d"
         }
       ]
     },
@@ -69,13 +69,13 @@
       ],
       "files": [
         {
-          "name": "flyers-guard-android-1.1.0.aar",
-          "url": "flyers-guard-android-1.1.0.aar",
-          "size": 13607,
-          "sha512": "ff320d04e7ae0d8de855159db9a0a1e5da8a9f6ae813745dba6671a72ba723bc180c7fdd509d2bebe9b6924083f14a70ae9d64524e8dd8f7ceb89b42da62f1cc",
-          "sha256": "0a0ab95216626a94846c6dc6a6528c78b06cd7b0f3ec30c5b9827c360d8e195b",
-          "sha1": "23deb85b95a39afc7d4f5c7580296032e1b6fd4b",
-          "md5": "56ce7e64a14997b6c23a9fcdf34c3336"
+          "name": "rooted-detector-android-1.2.0.aar",
+          "url": "rooted-detector-android-1.2.0.aar",
+          "size": 30986,
+          "sha512": "9438deb9e02915d6c074a9bcf044db541ba7ebe00cbd715ba3a1533ea79a71fc92fec9d07c48d7796ef594227bef38eaecca839ce79d4e3aa624d11110750bff",
+          "sha256": "9e1997e8ca66f77ac42e355c72a214d1d34595a7c115bb15f6ee9789b4b8a38c",
+          "sha1": "ff489b9fbd3faa67b396cb72e4a1bc9f06fccdbe",
+          "md5": "64250312f58626f4b93e8ddd1189389d"
         }
       ]
     }

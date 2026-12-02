@@ -1,14 +1,17 @@
 import Flutter
 import UIKit
+// The vendored binary is still the FlyersGuard build; switch this import
+// (and the two calls below) to RootedDetector once the XCFramework is
+// rebuilt from rooted_detector_ios.
 import FlyersGuard
 
-/// Method-channel bridge over the prebuilt FlyersGuard iOS SDK. Holds no
+/// Method-channel bridge over the prebuilt RootedDetector iOS SDK. Holds no
 /// detection logic of its own -- calls are delegated to the vendored binary
 /// XCFramework.
-public class FlyersGuardPlugin: NSObject, FlutterPlugin {
+public class RootedDetectorPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
-    let channel = FlutterMethodChannel(name: "flyers_guard", binaryMessenger: registrar.messenger())
-    registrar.addMethodCallDelegate(FlyersGuardPlugin(), channel: channel)
+    let channel = FlutterMethodChannel(name: "rooted_detector", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(RootedDetectorPlugin(), channel: channel)
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

@@ -8,9 +8,27 @@
   <!-- do_not_remove: published-with-gradle-metadata -->
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.flyerssoft</groupId>
-  <artifactId>flyers-guard-android</artifactId>
-  <version>1.1.0</version>
+  <artifactId>rooted-detector-android</artifactId>
+  <version>1.2.0</version>
   <packaging>aar</packaging>
+  <name>RootedDetector Android SDK</name>
+  <description>Obfuscated root/tamper-detection SDK for Android, vendored into the RootedDetector Flutter wrapper.</description>
+  <url>https://github.com/FlyersSoft-Mobile/rooted_detector_android</url>
+  <organization>
+    <name>FlyersSoft</name>
+    <url>https://github.com/FlyersSoft-Mobile</url>
+  </organization>
+  <licenses>
+    <license>
+      <name>Proprietary</name>
+      <comments>Proprietary - FlyersSoft. All rights reserved.</comments>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:git:https://github.com/FlyersSoft-Mobile/rooted_detector_android.git</connection>
+    <developerConnection>scm:git:git@github.com:FlyersSoft-Mobile/rooted_detector_android.git</developerConnection>
+    <url>https://github.com/FlyersSoft-Mobile/rooted_detector_android</url>
+  </scm>
   <dependencies>
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>

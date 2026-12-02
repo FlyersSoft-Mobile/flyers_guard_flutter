@@ -1,10 +1,10 @@
-package com.flyerssoft.flyers_guard
+package com.flyerssoft.rooted_detector
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.NonNull
-import com.flyerssoft.guard.FlyersGuard
+import com.flyerssoft.rooteddetector.RootedDetector
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -12,11 +12,11 @@ import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 
 /**
- * Method-channel bridge over the prebuilt FlyersGuard Android SDK. Holds no
+ * Method-channel bridge over the prebuilt RootedDetector Android SDK. Holds no
  * detection logic of its own -- every call is delegated to the obfuscated
- * `com.flyerssoft.guard.FlyersGuard` in the vendored AAR.
+ * `com.flyerssoft.rooteddetector.RootedDetector` in the vendored AAR.
  */
-class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
+class RootedDetectorPlugin : FlutterPlugin, MethodCallHandler {
 
     private lateinit var channel: MethodChannel
     private var appContext: Context? = null
@@ -24,7 +24,7 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
 
     override fun onAttachedToEngine(@NonNull binding: FlutterPlugin.FlutterPluginBinding) {
         appContext = binding.applicationContext
-        channel = MethodChannel(binding.binaryMessenger, "flyers_guard")
+        channel = MethodChannel(binding.binaryMessenger, "rooted_detector")
         channel.setMethodCallHandler(this)
     }
 
@@ -41,13 +41,13 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
         }
         when (call.method) {
             "getRootCheckReport" -> runOffThread {
-                val report = FlyersGuard.getRootCheckReport(context)
+                val report = RootedDetector.getRootCheckReport(context)
                 mainHandler.post { result.success(report) }
             }
             "isDeviceCompromised" -> runOffThread {
                 val backendUrl = call.argument<String>("backendUrl") ?: ""
                 val projectNumber = call.argument<String>("projectNumber")?.toLongOrNull()
-                val compromised = FlyersGuard.isDeviceCompromised(context, backendUrl, projectNumber)
+                val compromised = RootedDetector.isDeviceCompromised(context, backendUrl, projectNumber)
                 mainHandler.post { result.success(compromised) }
             }
             else -> result.notImplemented()

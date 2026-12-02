@@ -1,11 +1,11 @@
-# flyers_guard
+# rooted_detector
 
 A Flutter plugin that tells your app whether the device it is running on is
 **rooted** (Android) or **jailbroken** (iOS).
 
 Root/jailbreak removes the restrictions the operating system normally enforces,
 so a compromised device can read another app's private data, bypass security
-controls, or tamper with your app at runtime. `flyers_guard` runs a set of
+controls, or tamper with your app at runtime. `rooted_detector` runs a set of
 on-device checks and gives you a clear verdict plus a per-check breakdown, so
 your app can decide how to react (for example, warn the user or block
 sensitive features).
@@ -53,9 +53,9 @@ In your app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flyers_guard:
+  rooted_detector:
     git:
-      url: https://github.com/FlyersSoft-Mobile/flyers_guard_flutter.git
+      url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
       ref: v0.1.0
 ```
 
@@ -99,16 +99,16 @@ methods run on Android, iOS methods on iOS — guard with `Platform.isAndroid` /
 
 ```dart
 import 'dart:io' show Platform;
-import 'package:flyers_guard/flyers_guard.dart';
+import 'package:rooted_detector/rooted_detector.dart';
 
 Future<void> runSecurityCheck() async {
   if (Platform.isAndroid) {
-    final bool rooted = await FlyersGuard.isDeviceRooted();
+    final bool rooted = await RootedDetector.isDeviceRooted();
     if (rooted) {
       // Warn the user or block sensitive features.
     }
   } else if (Platform.isIOS) {
-    final bool jailbroken = await FlyersGuard.isDeviceJailbroken();
+    final bool jailbroken = await RootedDetector.isDeviceJailbroken();
     if (jailbroken) {
       // Warn the user or block sensitive features.
     }
@@ -124,7 +124,7 @@ the user.
 **Android**
 
 ```dart
-final RootCheckReport report = await FlyersGuard.getRootCheckReport();
+final RootCheckReport report = await RootedDetector.getRootCheckReport();
 
 report.isRooted;                              // overall verdict (hard signals only)
 report.hardSignals;                           // e.g. [suBinary, testKeys] — these decide isRooted
@@ -143,7 +143,7 @@ report.verifiedBootState.isSuspicious;        // true for orange / red
 **iOS**
 
 ```dart
-final JailbreakCheckReport report = await FlyersGuard.getJailbreakCheckReport();
+final JailbreakCheckReport report = await RootedDetector.getJailbreakCheckReport();
 
 report.isJailbroken;                 // overall verdict (always false on the Simulator)
 report.isSimulator;                  // bool — true in the iOS Simulator
@@ -195,10 +195,10 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 | Method | Platform | Returns |
 |--------|----------|---------|
-| `FlyersGuard.isDeviceRooted()` | Android | `Future<bool>` |
-| `FlyersGuard.getRootCheckReport()` | Android | `Future<RootCheckReport>` |
-| `FlyersGuard.isDeviceJailbroken()` | iOS | `Future<bool>` |
-| `FlyersGuard.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` |
+| `RootedDetector.isDeviceRooted()` | Android | `Future<bool>` |
+| `RootedDetector.getRootCheckReport()` | Android | `Future<RootCheckReport>` |
+| `RootedDetector.isDeviceJailbroken()` | iOS | `Future<bool>` |
+| `RootedDetector.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` |
 
 ## Requirements
 
