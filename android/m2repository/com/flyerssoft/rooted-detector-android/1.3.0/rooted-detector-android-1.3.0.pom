@@ -8,12 +8,12 @@
   <!-- do_not_remove: published-with-gradle-metadata -->
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.flyerssoft</groupId>
-  <artifactId>flyers-guard-android</artifactId>
+  <artifactId>rooted-detector-android</artifactId>
   <version>1.3.0</version>
   <packaging>aar</packaging>
-  <name>FlyersGuard Android SDK</name>
-  <description>Obfuscated root/tamper-detection SDK for Android, vendored into the FlyersGuard Flutter wrapper.</description>
-  <url>https://github.com/FlyersSoft-Mobile/flyers_guard_android</url>
+  <name>RootedDetector Android SDK</name>
+  <description>Obfuscated root/tamper-detection SDK for Android, vendored into the RootedDetector Flutter wrapper.</description>
+  <url>https://github.com/FlyersSoft-Mobile/rooted_detector_android</url>
   <organization>
     <name>FlyersSoft</name>
     <url>https://github.com/FlyersSoft-Mobile</url>
@@ -25,9 +25,9 @@
     </license>
   </licenses>
   <scm>
-    <connection>scm:git:https://github.com/FlyersSoft-Mobile/flyers_guard_android.git</connection>
-    <developerConnection>scm:git:git@github.com:FlyersSoft-Mobile/flyers_guard_android.git</developerConnection>
-    <url>https://github.com/FlyersSoft-Mobile/flyers_guard_android</url>
+    <connection>scm:git:https://github.com/FlyersSoft-Mobile/rooted_detector_android.git</connection>
+    <developerConnection>scm:git:git@github.com:FlyersSoft-Mobile/rooted_detector_android.git</developerConnection>
+    <url>https://github.com/FlyersSoft-Mobile/rooted_detector_android</url>
   </scm>
   <dependencies>
     <dependency>

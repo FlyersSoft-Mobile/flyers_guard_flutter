@@ -1,3 +1,8 @@
+## 0.3.0
+- **Breaking:** renamed from `flyers_guard` to `rooted_detector`. Dart package `rooted_detector` (`import 'package:rooted_detector/rooted_detector.dart';`), entry class `RootedDetector`, license exception `RootedDetectorLicenseException`, method channel `rooted_detector`, plugin class `RootedDetectorPlugin` (Android package `com.flyerssoft.rooted_detector`).
+- Android: vendored AAR is now `com.flyerssoft:rooted-detector-android:1.3.0` (rebuilt from `rooted_detector_android`; public class `com.flyerssoft.rooteddetector.RootedDetector`).
+- iOS: still vendors `FlyersGuard.xcframework` until it is re-vendored as `RootedDetector.xcframework` from `rooted_detector_ios`.
+
 ## 0.2.0
 - **Breaking:** license validation, handled natively. Call `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` before any check; the credentials are passed to the native SDKs, which validate them against the FlyersSoft license server (`validate_package` RPC) and return a `LicenseResult`. Until a valid license is held, every check throws `FlyersGuardLicenseException` (native error code `LICENSE_INVALID`).
 - Android: vendored AAR updated to `flyers-guard-android` 1.3.0 (adds `FlyersGuard.initialize` and the license gate).

@@ -1,16 +1,16 @@
-# flyers_guard
+# rooted_detector
 
 A Flutter plugin that tells your app whether the device it is running on is
 **rooted** (Android) or **jailbroken** (iOS).
 
 Root/jailbreak removes the restrictions the operating system normally enforces,
 so a compromised device can read another app's private data, bypass security
-controls, or tamper with your app at runtime. `flyers_guard` runs a set of
+controls, or tamper with your app at runtime. `rooted_detector` runs a set of
 on-device checks and gives you a clear verdict plus a per-check breakdown, so
 your app can decide how to react (for example, warn the user or block
 sensitive features).
 
-`flyers_guard` is a **licensed** package: it works only after your app has
+`rooted_detector` is a **licensed** package: it works only after your app has
 been activated with the license credentials FlyersSoft issued to you. This
 guide walks you through the whole integration.
 
@@ -62,9 +62,9 @@ Add the dependency to your app's `pubspec.yaml`, pinned to the release tag
 
 ```yaml
 dependencies:
-  flyers_guard:
+  rooted_detector:
     git:
-      url: https://github.com/FlyersSoft-Mobile/flyers_guard_flutter.git
+      url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
       ref: v0.2.0
 ```
 
@@ -112,14 +112,14 @@ root-manager apps on Android 11+) are merged into your app automatically.
 ## 4. Activate your license
 
 Every check is locked until your license is activated. Activation is one call,
-`FlyersGuard.initialize`, made **once per app launch, before any check**.
+`RootedDetector.initialize`, made **once per app launch, before any check**.
 
 ### Step 1 — Keep your credentials in one place
 
 Create a small config file in your app, for example `lib/license_config.dart`:
 
 ```dart
-/// FlyersGuard license credentials issued by FlyersSoft.
+/// RootedDetector license credentials issued by FlyersSoft.
 class LicenseConfig {
   LicenseConfig._();
 
@@ -135,17 +135,17 @@ class LicenseConfig {
 ```
 
 > Prefer not to commit the key? Inject it at build time instead, for example
-> `flutter build apk --dart-define=FLYERS_GUARD_KEY=...` together with
-> `static const String licenseKey = String.fromEnvironment('FLYERS_GUARD_KEY');`
+> `flutter build apk --dart-define=ROOTED_DETECTOR_KEY=...` together with
+> `static const String licenseKey = String.fromEnvironment('ROOTED_DETECTOR_KEY');`
 
 ### Step 2 — Call `initialize` before any check
 
 ```dart
-import 'package:flyers_guard/flyers_guard.dart';
+import 'package:rooted_detector/rooted_detector.dart';
 
 import 'license_config.dart';
 
-final LicenseResult license = await FlyersGuard.initialize(
+final LicenseResult license = await RootedDetector.initialize(
   packageId: LicenseConfig.packageId,
   clientId: LicenseConfig.clientId,
   licenseKey: LicenseConfig.licenseKey,
@@ -186,7 +186,7 @@ if (license.isValid) {
   `initialize` again on every app launch; nothing is cached across launches.
 - Calling `initialize` again re-validates, and the **latest result wins** (a
   later `network_error` locks the checks again until a retry succeeds).
-- `FlyersGuard.license` returns the last result (or `null` if `initialize`
+- `RootedDetector.license` returns the last result (or `null` if `initialize`
   has not been called yet), so other parts of your app can read it.
 
 ---
@@ -199,26 +199,26 @@ Android methods run on Android, iOS methods on iOS; guard them with
 
 ```dart
 import 'dart:io' show Platform;
-import 'package:flyers_guard/flyers_guard.dart';
+import 'package:rooted_detector/rooted_detector.dart';
 
 Future<bool> isDeviceCompromised() async {
-  if (Platform.isAndroid) return FlyersGuard.isDeviceRooted();
-  if (Platform.isIOS) return FlyersGuard.isDeviceJailbroken();
+  if (Platform.isAndroid) return RootedDetector.isDeviceRooted();
+  if (Platform.isIOS) return RootedDetector.isDeviceJailbroken();
   return false;
 }
 ```
 
 ### If the license is not active
 
-Every check throws `FlyersGuardLicenseException` when `initialize` has not been
+Every check throws `RootedDetectorLicenseException` when `initialize` has not been
 called, has not finished, or did not return a valid license. Its `reason` is
 `not_initialized` or one of the reasons in the table above:
 
 ```dart
 try {
-  final rooted = await FlyersGuard.isDeviceRooted();
+  final rooted = await RootedDetector.isDeviceRooted();
   // ...
-} on FlyersGuardLicenseException catch (e) {
+} on RootedDetectorLicenseException catch (e) {
   // e.reason: not_initialized | invalid_credentials | revoked | expired |
   //           app_not_allowed | network_error | server_error
 }
@@ -235,7 +235,7 @@ to show it to the user.
 **Android**
 
 ```dart
-final RootCheckReport report = await FlyersGuard.getRootCheckReport();
+final RootCheckReport report = await RootedDetector.getRootCheckReport();
 
 report.isRooted;                              // overall verdict (hard signals only)
 report.hardSignals;                           // e.g. [suBinary, testKeys] — these decide isRooted
@@ -254,7 +254,7 @@ report.verifiedBootState.isSuspicious;        // true for orange / red
 **iOS**
 
 ```dart
-final JailbreakCheckReport report = await FlyersGuard.getJailbreakCheckReport();
+final JailbreakCheckReport report = await RootedDetector.getJailbreakCheckReport();
 
 report.isJailbroken;                 // overall verdict (always false on the Simulator)
 report.isSimulator;                  // bool — true in the iOS Simulator
@@ -277,7 +277,7 @@ license could not be activated (for example while offline).
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
-import 'package:flyers_guard/flyers_guard.dart';
+import 'package:rooted_detector/rooted_detector.dart';
 
 import 'license_config.dart';
 
@@ -303,8 +303,8 @@ class _SecurityCheckPageState extends State<SecurityCheckPage> {
     setState(() => _status = 'Checking…');
 
     // 1. Activate the license (once per launch; re-run until it is valid).
-    if (FlyersGuard.license?.isValid != true) {
-      final license = await FlyersGuard.initialize(
+    if (RootedDetector.license?.isValid != true) {
+      final license = await RootedDetector.initialize(
         packageId: LicenseConfig.packageId,
         clientId: LicenseConfig.clientId,
         licenseKey: LicenseConfig.licenseKey,
@@ -319,13 +319,13 @@ class _SecurityCheckPageState extends State<SecurityCheckPage> {
     // 2. Run the check for this platform.
     try {
       final compromised = Platform.isIOS
-          ? await FlyersGuard.isDeviceJailbroken()
-          : await FlyersGuard.isDeviceRooted();
+          ? await RootedDetector.isDeviceJailbroken()
+          : await RootedDetector.isDeviceRooted();
       if (!mounted) return;
       setState(() => _status = compromised
           ? 'This device is compromised.'
           : 'This device looks secure.');
-    } on FlyersGuardLicenseException catch (e) {
+    } on RootedDetectorLicenseException catch (e) {
       if (!mounted) return;
       setState(() => _status = 'License not valid: ${e.reason}');
     }
@@ -349,7 +349,7 @@ class _SecurityCheckPageState extends State<SecurityCheckPage> {
 
 ## 7. License reference
 
-### `FlyersGuard.initialize`
+### `RootedDetector.initialize`
 
 ```dart
 static Future<LicenseResult> initialize({
@@ -372,7 +372,7 @@ Never throws for a rejected license.
 | `clientId` | `String?` | The client ID the license belongs to. |
 | `expiresAt` | `DateTime?` | When the license expires, or `null` if it never does. |
 
-### `FlyersGuardLicenseException`
+### `RootedDetectorLicenseException`
 
 Thrown by every check while no valid license is active.
 
@@ -458,12 +458,12 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 | Method | Platform | Returns | Needs an active license |
 |--------|----------|---------|:-----------------------:|
-| `FlyersGuard.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` | — |
-| `FlyersGuard.license` | Both | `LicenseResult?` (last result) | — |
-| `FlyersGuard.isDeviceRooted()` | Android | `Future<bool>` | Yes |
-| `FlyersGuard.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
-| `FlyersGuard.isDeviceJailbroken()` | iOS | `Future<bool>` | Yes |
-| `FlyersGuard.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` | Yes |
+| `RootedDetector.initialize(packageId:, clientId:, licenseKey:)` | Both | `Future<LicenseResult>` | — |
+| `RootedDetector.license` | Both | `LicenseResult?` (last result) | — |
+| `RootedDetector.isDeviceRooted()` | Android | `Future<bool>` | Yes |
+| `RootedDetector.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
+| `RootedDetector.isDeviceJailbroken()` | iOS | `Future<bool>` | Yes |
+| `RootedDetector.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` | Yes |
 
 ---
 
@@ -471,7 +471,7 @@ A normal, unmodified device returns `false` / empty / `green` for all of these.
 
 | Symptom | Likely cause and fix |
 |---------|----------------------|
-| `FlyersGuardLicenseException: not_initialized` | A check ran before `initialize` finished. `await FlyersGuard.initialize(...)` first. |
+| `RootedDetectorLicenseException: not_initialized` | A check ran before `initialize` finished. `await RootedDetector.initialize(...)` first. |
 | `invalid_credentials` | A typo or stray character in a credential, or the package ID / client ID / key do not belong together. Copy them again from what FlyersSoft sent. |
 | `app_not_allowed` on one build only | That build's app ID (for example a `.dev` or `.qa` flavour suffix) is not registered with your license. Send FlyersSoft the exact package name / bundle ID. |
 | `network_error` | The device is offline, or a firewall/VPN/proxy blocks HTTPS to the license server. Retry once connected. |

@@ -1,15 +1,15 @@
-/// Thin Dart bridge over the prebuilt FlyersGuard native SDKs (an Android AAR
+/// Thin Dart bridge over the prebuilt RootedDetector native SDKs (an Android AAR
 /// and an iOS XCFramework).
 ///
 /// This file contains **no detection logic**. Every check, every verdict and
 /// the Play Integrity flow run inside the compiled binaries; the classes here
 /// only forward method-channel calls and expose the booleans the native side
 /// already decided.
-library flyers_guard;
+library rooted_detector;
 
 import 'package:flutter/services.dart';
 
-const MethodChannel _channel = MethodChannel('flyers_guard');
+const MethodChannel _channel = MethodChannel('rooted_detector');
 
 /// Error code the native SDKs use when no valid license is held.
 const String _licenseErrorCode = 'LICENSE_INVALID';
@@ -46,26 +46,26 @@ class LicenseResult {
       : 'LicenseResult(invalid, reason: $reason)';
 }
 
-/// Thrown by the FlyersGuard checks when [FlyersGuard.initialize] has not
+/// Thrown by the RootedDetector checks when [RootedDetector.initialize] has not
 /// been called or did not confirm a valid license.
-class FlyersGuardLicenseException implements Exception {
-  const FlyersGuardLicenseException(this.reason);
+class RootedDetectorLicenseException implements Exception {
+  const RootedDetectorLicenseException(this.reason);
 
   /// `not_initialized`, or the [LicenseResult.reason] of the failed check.
   final String reason;
 
   @override
-  String toString() => 'FlyersGuardLicenseException: $reason';
+  String toString() => 'RootedDetectorLicenseException: $reason';
 }
 
 /// Invokes a native check, converting the native `LICENSE_INVALID` error
-/// into a [FlyersGuardLicenseException].
+/// into a [RootedDetectorLicenseException].
 Future<T?> _invokeCheck<T>(String method, [Map<String, dynamic>? arguments]) async {
   try {
     return await _channel.invokeMethod<T>(method, arguments);
   } on PlatformException catch (e) {
     if (e.code == _licenseErrorCode) {
-      throw FlyersGuardLicenseException(e.message ?? 'invalid_credentials');
+      throw RootedDetectorLicenseException(e.message ?? 'invalid_credentials');
     }
     rethrow;
   }
@@ -174,9 +174,9 @@ class JailbreakCheckReport {
 /// Call [initialize] with the package ID, client ID and license key you were
 /// issued before using any check. The native SDK validates the license and,
 /// until it confirms a valid one, every check throws
-/// [FlyersGuardLicenseException].
-class FlyersGuard {
-  FlyersGuard._();
+/// [RootedDetectorLicenseException].
+class RootedDetector {
+  RootedDetector._();
 
   static LicenseResult? _license;
 
@@ -207,7 +207,7 @@ class FlyersGuard {
 
   /// Android: the full root-check report, decided natively.
   ///
-  /// Throws [FlyersGuardLicenseException] without a valid license.
+  /// Throws [RootedDetectorLicenseException] without a valid license.
   static Future<RootCheckReport> getRootCheckReport() async {
     final result = await _invokeCheck<Map<dynamic, dynamic>>('getRootCheckReport');
     return RootCheckReport._(result ?? const {});
@@ -218,7 +218,7 @@ class FlyersGuard {
 
   /// iOS: the full jailbreak-check report, decided natively.
   ///
-  /// Throws [FlyersGuardLicenseException] without a valid license.
+  /// Throws [RootedDetectorLicenseException] without a valid license.
   static Future<JailbreakCheckReport> getJailbreakCheckReport() async {
     final result = await _invokeCheck<Map<dynamic, dynamic>>('getJailbreakCheckReport');
     return JailbreakCheckReport._(result ?? const {});
@@ -232,7 +232,7 @@ class FlyersGuard {
   /// [projectNumber]; on iOS those are ignored and the jailbreak verdict is
   /// returned. Fail-open on the server step.
   ///
-  /// Throws [FlyersGuardLicenseException] without a valid license.
+  /// Throws [RootedDetectorLicenseException] without a valid license.
   static Future<bool> isDeviceCompromised({String? backendUrl, String? projectNumber}) async {
     final result = await _invokeCheck<bool>('isDeviceCompromised', {
       'backendUrl': backendUrl ?? '',

@@ -1,13 +1,13 @@
 Pod::Spec.new do |s|
-  s.name             = 'flyers_guard'
+  s.name             = 'rooted_detector'
   s.version          = '1.0.0'
-  s.summary          = 'Flutter bridge over the prebuilt FlyersGuard iOS SDK (jailbreak detection).'
+  s.summary          = 'Flutter bridge over the prebuilt RootedDetector iOS SDK (jailbreak detection).'
   s.description      = <<-DESC
-A thin Flutter method-channel bridge over the prebuilt FlyersGuard.xcframework.
+A thin Flutter method-channel bridge over the prebuilt RootedDetector.xcframework.
 The jailbreak-detection logic ships as a compiled binary framework; no native
 detection source is distributed in this package.
                        DESC
-  s.homepage         = 'https://github.com/FlyersSoft-Mobile/flyers_guard_flutter'
+  s.homepage         = 'https://github.com/FlyersSoft-Mobile/rooted_detector_flutter'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'FlyersSoft' => 'mobile@flyerssoft.com' }
   s.source           = { :path => '.' }

@@ -1,11 +1,11 @@
-package com.flyerssoft.flyers_guard
+package com.flyerssoft.rooted_detector
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.NonNull
-import com.flyerssoft.guard.FlyersGuard
-import com.flyerssoft.guard.FlyersGuardLicenseException
+import com.flyerssoft.rooteddetector.RootedDetector
+import com.flyerssoft.rooteddetector.RootedDetectorLicenseException
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -13,12 +13,12 @@ import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 
 /**
- * Method-channel bridge over the prebuilt FlyersGuard Android SDK. Holds no
+ * Method-channel bridge over the prebuilt RootedDetector Android SDK. Holds no
  * detection or license logic of its own -- every call is delegated to the
- * obfuscated `com.flyerssoft.guard.FlyersGuard` in the vendored AAR, which
+ * obfuscated `com.flyerssoft.rooteddetector.RootedDetector` in the vendored AAR, which
  * validates the license and gates the checks natively.
  */
-class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
+class RootedDetectorPlugin : FlutterPlugin, MethodCallHandler {
 
     private lateinit var channel: MethodChannel
     private var appContext: Context? = null
@@ -26,7 +26,7 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
 
     override fun onAttachedToEngine(@NonNull binding: FlutterPlugin.FlutterPluginBinding) {
         appContext = binding.applicationContext
-        channel = MethodChannel(binding.binaryMessenger, "flyers_guard")
+        channel = MethodChannel(binding.binaryMessenger, "rooted_detector")
         channel.setMethodCallHandler(this)
     }
 
@@ -43,7 +43,7 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
         }
         when (call.method) {
             "initialize" -> runOffThread(result) {
-                FlyersGuard.initialize(
+                RootedDetector.initialize(
                     context,
                     call.argument<String>("packageId") ?: "",
                     call.argument<String>("clientId") ?: "",
@@ -51,12 +51,12 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
                 ).toMap()
             }
             "getRootCheckReport" -> runOffThread(result) {
-                FlyersGuard.getRootCheckReport(context)
+                RootedDetector.getRootCheckReport(context)
             }
             "isDeviceCompromised" -> runOffThread(result) {
                 val backendUrl = call.argument<String>("backendUrl") ?: ""
                 val projectNumber = call.argument<String>("projectNumber")?.toLongOrNull()
-                FlyersGuard.isDeviceCompromised(context, backendUrl, projectNumber)
+                RootedDetector.isDeviceCompromised(context, backendUrl, projectNumber)
             }
             else -> result.notImplemented()
         }
@@ -67,8 +67,8 @@ class FlyersGuardPlugin : FlutterPlugin, MethodCallHandler {
         try {
             val value = block()
             mainHandler.post { result.success(value) }
-        } catch (e: FlyersGuardLicenseException) {
-            mainHandler.post { result.error(FlyersGuard.LICENSE_ERROR_CODE, e.reason, e.reason) }
+        } catch (e: RootedDetectorLicenseException) {
+            mainHandler.post { result.error(RootedDetector.LICENSE_ERROR_CODE, e.reason, e.reason) }
         } catch (e: Exception) {
             mainHandler.post { result.error("INTERNAL", e.message, null) }
         }

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <metadata>
   <groupId>com.flyerssoft</groupId>
-  <artifactId>flyers-guard-android</artifactId>
+  <artifactId>rooted-detector-android</artifactId>
   <versioning>
     <latest>1.3.0</latest>
     <release>1.3.0</release>
     <versions>
       <version>1.3.0</version>
     </versions>
-    <lastUpdated>20261130063437</lastUpdated>
+    <lastUpdated>20261202045851</lastUpdated>
   </versioning>
 </metadata>
