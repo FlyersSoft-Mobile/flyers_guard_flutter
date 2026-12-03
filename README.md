@@ -19,7 +19,7 @@ dependencies:
   flyers_guard:
     git:
       url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
-      ref: v1.0.0
+      ref: release_v0.1.0
 ```
 
 ## Usage
