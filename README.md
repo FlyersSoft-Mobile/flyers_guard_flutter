@@ -29,6 +29,7 @@ guide walks you through the whole integration.
 11. [API summary](#11-api-summary)
 12. [Troubleshooting](#12-troubleshooting)
 13. [Requirements](#13-requirements)
+14. [For maintainers: updating the native SDKs](#14-for-maintainers-updating-the-native-sdks)
 
 ---
 
@@ -92,8 +93,10 @@ root-manager apps on Android 11+) are merged into your app automatically.
 
 ### iOS
 
-1. Minimum deployment target: **iOS 12**. Run `pod install` in `ios/` if your
-   setup does not do it automatically.
+1. Minimum deployment target: **iOS 12**. The plugin supports both **Swift
+   Package Manager** (used automatically by current Flutter) and **CocoaPods**.
+   With CocoaPods, run `pod install` in `ios/` if your setup does not do it
+   automatically.
 2. For the URL-scheme check to work, declare the jailbreak schemes in
    `ios/Runner/Info.plist`:
 
@@ -736,3 +739,124 @@ For anything else, contact FlyersSoft with your **license ID** and the
 - Android `minSdk 21`
 - iOS `12.0+`
 - Network access when the license is activated (each app launch)
+
+---
+
+## 14. For maintainers: updating the native SDKs
+
+*This section is for FlyersSoft developers; apps using the plugin don't need it.*
+
+This plugin contains no detection logic. It bundles two prebuilt binaries,
+built from private repos:
+
+| Platform | Built in | Bundled here at | Wired up by |
+|---|---|---|---|
+| Android | `rooted_detector_android` → `rooted-detector-android-<version>.aar` | `android/m2repository/com/flyerssoft/rooted-detector-android/` (a local Maven repo) | `android/build.gradle`: `implementation 'com.flyerssoft:rooted-detector-android:<version>'` |
+| iOS | `rooted_detector_ios` → `RootedDetector.xcframework` | `ios/rooted_detector/Frameworks/RootedDetector.xcframework` | `ios/rooted_detector/Package.swift` (Swift Package Manager `binaryTarget`) and `ios/rooted_detector.podspec` (CocoaPods `vendored_frameworks`) |
+
+Always give a new binary a **higher version** than the bundled one, and keep
+Android, iOS and the plugin versions in step.
+
+### Android: build and bundle the AAR
+
+1. **Build** in `rooted_detector_android` (needs JDK 17 and the Android SDK):
+
+   ```bash
+   ./gradlew :rooteddetector:testDebugUnitTest :rooteddetector:publishReleasePublicationToDistRepository -PsdkVersion=1.6.0
+   ```
+
+   Output: `dist/com/flyerssoft/rooted-detector-android/1.6.0/rooted-detector-android-1.6.0.aar`
+   (plus `.pom`, `.module`, `maven-metadata.xml` and checksums). Keep the R8
+   `rooteddetector/build/outputs/mapping/release/mapping.txt` privately for
+   that version.
+
+2. **Bundle** it here (adjust the path to the Android repo):
+
+   ```bash
+   rm -rf android/m2repository/com/flyerssoft/rooted-detector-android
+   cp -R ../rooted_detector_android/dist/com/flyerssoft/rooted-detector-android android/m2repository/com/flyerssoft/
+   ```
+
+3. **Bump** the version in `android/build.gradle`:
+
+   ```groovy
+   implementation 'com.flyerssoft:rooted-detector-android:1.6.0'
+   ```
+
+4. If the SDK's public API changed, update the bridge
+   `android/src/main/kotlin/com/flyerssoft/rooted_detector/RootedDetectorPlugin.kt`
+   (and `lib/rooted_detector.dart`).
+
+Full details: section 2 of the `rooted_detector_android` README.
+
+### iOS: build and bundle the XCFramework
+
+1. **Set the version** in `rooted_detector_ios/VERSION` (for example `0.5.0`).
+
+2. **Build**, either:
+   - **on a Mac** (Xcode required), in `rooted_detector_ios`:
+
+     ```bash
+     ./build_xcframework.sh
+     ```
+
+     Output: `build/RootedDetector.xcframework` (plus a `.zip` and `.sha256`).
+
+   - **or on GitHub Actions** (no Mac needed): push to the iOS repo's branch;
+     its *Build XCFramework* workflow tests and builds it and publishes a
+     pre-release `ci-<branch>-<version>-<sha>`. Download and unzip it:
+
+     ```bash
+     gh release download ci-claude-license-validation-0.5.0-<sha> --repo FlyersSoft-Mobile/rooted_detector_ios --dir build
+     cd build && unzip -q RootedDetector.xcframework.zip && cd ..
+     ```
+
+3. **Bundle** it here (adjust the path to the iOS repo):
+
+   ```bash
+   rm -rf ios/rooted_detector/Frameworks/RootedDetector.xcframework
+   cp -R ../rooted_detector_ios/build/RootedDetector.xcframework ios/rooted_detector/Frameworks/
+   ```
+
+   No other change is needed: `Package.swift` and the podspec both point at
+   this folder.
+
+4. If the SDK's public API changed, update the bridge
+   `ios/rooted_detector/Sources/rooted_detector/RootedDetectorPlugin.swift`
+   (and `lib/rooted_detector.dart`).
+
+Full details: section 2 of the `rooted_detector_ios` README.
+
+### Release the plugin
+
+1. Bump `version` in `pubspec.yaml` and add a `CHANGELOG.md` entry naming the
+   bundled Android and iOS versions.
+2. Check locally:
+
+   ```bash
+   flutter analyze && flutter test
+   ```
+
+3. Commit and push:
+
+   ```bash
+   git add android ios lib pubspec.yaml CHANGELOG.md && git commit -m "Bundle native SDKs Android 1.6.0 / iOS 0.5.0" && git push
+   ```
+
+   The plugin's CI (`.github/workflows/ios-build.yml`) analyzes and tests the
+   plugin, then builds a test app for iOS with both Swift Package Manager and
+   CocoaPods. Wait for it to pass before merging into the release branch.
+
+### Pick it up in an app
+
+In an app that depends on the plugin through a Git ref (for example
+`device_security_checker`):
+
+```bash
+flutter pub upgrade rooted_detector   # moves pubspec.lock to the new plugin commit
+flutter clean && flutter pub get
+```
+
+Stop the app and run it again (a hot reload does not pick up native changes).
+Check that `pubspec.lock` → `rooted_detector` → `resolved-ref` is the plugin
+commit you pushed.
