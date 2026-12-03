@@ -1,0 +1,83 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.flyerssoft",
+    "module": "rooted-detector-android",
+    "version": "1.5.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "rooted-detector-android-1.5.0.aar",
+          "url": "rooted-detector-android-1.5.0.aar",
+          "size": 51058,
+          "sha512": "78c7ce3d1090ab4b021888609c762d64b24ff7952f62d9f0fab09ab639e74f809b99517e18d9e2a7936b15ffa0443acdaf573a01d498c908364426b5de98fd37",
+          "sha256": "b93d22a2a9d3ef8a96776a11822ff7f32168732e450f0d075858b3beeac4322c",
+          "sha1": "7eca61a4c392d1481c5764e5c7b37914169917e0",
+          "md5": "078319e8f0cf9ad4bde584b8e0e9fd95"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.android.play",
+          "module": "integrity",
+          "version": {
+            "requires": "1.4.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "rooted-detector-android-1.5.0.aar",
+          "url": "rooted-detector-android-1.5.0.aar",
+          "size": 51058,
+          "sha512": "78c7ce3d1090ab4b021888609c762d64b24ff7952f62d9f0fab09ab639e74f809b99517e18d9e2a7936b15ffa0443acdaf573a01d498c908364426b5de98fd37",
+          "sha256": "b93d22a2a9d3ef8a96776a11822ff7f32168732e450f0d075858b3beeac4322c",
+          "sha1": "7eca61a4c392d1481c5764e5c7b37914169917e0",
+          "md5": "078319e8f0cf9ad4bde584b8e0e9fd95"
+        }
+      ]
+    }
+  ]
+}

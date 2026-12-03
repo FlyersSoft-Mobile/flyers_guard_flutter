@@ -1,0 +1,33 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.1.2 effective-5.10 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+// swift-module-flags: -target x86_64-apple-ios12.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -module-name RootedDetector -package-name flyers_guard_ios
+// swift-module-flags-ignorable:  -interface-compiler-version 6.1.2
+import Darwin
+import Foundation
+import Swift
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@_inheritsConvenienceInitializers @objc final public class RootedDetector : ObjectiveC.NSObject {
+  @objc(initializeWithLicenseId:licenseKey:completion:) public static func initialize(licenseId: Swift.String, licenseKey: Swift.String, completion: @escaping ([Swift.String : Any]) -> Swift.Void)
+  @objc public static var license: [Swift.String : Any]? {
+    @objc get
+  }
+  @objc(recordErrorWithType:message:stackTrace:fatal:source:) public static func recordError(type: Swift.String, message: Swift.String?, stackTrace: Swift.String?, fatal: Swift.Bool = false, source: Swift.String = "host")
+  @objc public static func jailbreakCheckReport() throws -> [Swift.String : Any]
+  public static func isDeviceCompromised() throws -> Swift.Bool
+  @objc override dynamic public init()
+  @objc deinit
+}
+public struct RootedDetectorLicenseError : Swift.Error, Foundation.LocalizedError, Swift.CustomStringConvertible {
+  public static let code: Swift.String
+  public let reason: Swift.String
+  public init(reason: Swift.String)
+  public var errorDescription: Swift.String? {
+    get
+  }
+  public var description: Swift.String {
+    get
+  }
+}
