@@ -18,7 +18,7 @@ Only Dart code and the compiled binaries are visible to consumers of this repo.
 dependencies:
   flyers_guard:
     git:
-      url: https://github.com/FlyersSoft-Mobile/flyers_guard_flutter.git
+      url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
       ref: v1.0.0
 ```
 
