@@ -1,4 +1,4 @@
-# rooted_detector
+# rooted_detector_flutter
 
 A Flutter plugin that tells your app whether the device it is running on is
 **rooted** (Android) or **jailbroken** (iOS).
