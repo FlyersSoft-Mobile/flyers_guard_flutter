@@ -25,9 +25,10 @@ guide walks you through the whole integration.
 7. [License reference](#7-license-reference)
 8. [What the checks detect](#8-what-the-checks-detect)
 9. [Crash reporting](#9-crash-reporting)
-10. [API summary](#10-api-summary)
-11. [Troubleshooting](#11-troubleshooting)
-12. [Requirements](#12-requirements)
+10. [Play Integrity check (Android, optional)](#10-play-integrity-check-android-optional)
+11. [API summary](#11-api-summary)
+12. [Troubleshooting](#12-troubleshooting)
+13. [Requirements](#13-requirements)
 
 ---
 
@@ -493,7 +494,211 @@ devices.
 
 ---
 
-## 10. API summary
+## 10. Play Integrity check (Android, optional)
+
+The local checks in [section 8](#8-what-the-checks-detect) run on the device. This
+optional, additional check asks **Google Play** whether the device and your app
+can be trusted, and has **your own backend** make the final decision. It is
+Android only; on iOS the same call returns the local jailbreak verdict and the
+backend is not used.
+
+### Why Play Integrity is needed
+
+On-device checks are necessary but not sufficient on their own:
+
+- **They can be hidden from.** Root tools such as Magisk (DenyList, Zygisk) and
+  hooking frameworks (Frida, LSPosed) can hide `su`, root apps and system
+  properties from a specific app, so a rooted device can pass every local check.
+- **A verdict computed in the app can be patched.** An attacker can modify or
+  repackage your APK so a check always returns "clean".
+- **They can't tell whether *your* app is genuine.** A re-signed, modified copy
+  of your app runs the same local checks.
+
+Play Integrity closes these gaps:
+
+| What it tells you | Why it matters |
+|---|---|
+| **Device integrity** — a genuine, certified Android device with an intact system (hardware-backed for `MEETS_STRONG_INTEGRITY`) | Catches rooted devices that hide from local checks, emulators and tampered system images. |
+| **App integrity** — the exact binary Google Play distributed, signed with your key | Catches repackaged or modified copies of your app. |
+| **Account details** — the app was installed or paid for through Play (optional) | Catches sideloaded or pirated installs. |
+
+The verdict is **signed by Google** and **decoded and judged on your server**, so
+it can't be forged or patched out on the device. Use it for sensitive flows —
+login, payments, account changes — on top of the local checks.
+
+### How it works
+
+```
+ App (this SDK)                       Google Play          Your backend                 Google API
+ ──────────────                       ───────────          ────────────                 ──────────
+ 1. local root checks ── rooted? ──▶ return true (stop)
+ 2. payload = "<nonce>:<time ms>"
+    requestHash = SHA-256(payload)
+ 3. request Integrity token ───────▶ signed token
+ 4. POST {backendUrl}/v1/device-integrity/verify ─────▶ 5. decode token ──────────▶ decodeIntegrityToken
+    { integrity_token, request_payload }                 6. validate (your rules)  ◀── verdict JSON
+ 8. "REJECT" ──▶ true (compromised) ◀── 7. { "decision": "ALLOW" | "REJECT" }
+    "ALLOW"  ──▶ false
+```
+
+The SDK (front end) already does steps 1–4 and 8: nonce generation, request-hash
+binding, the token request (Standard API, with the token provider cached per
+project) and the backend call. **You** provide the backend URL, the Cloud project
+number, and the backend that does steps 5–7.
+
+### Front end: what you pass
+
+```dart
+final compromised = await RootedDetector.isDeviceCompromised(
+  backendUrl: 'https://api.yourcompany.com',   // your verification backend (https only)
+  projectNumber: '123456789012',               // Google Cloud project NUMBER (not the ID)
+);
+```
+
+| Parameter | What to pass |
+|---|---|
+| `backendUrl` | Base URL of your backend. **Must be `https://`**. The SDK appends `v1/device-integrity/verify` (a trailing `/` is optional). |
+| `projectNumber` | The **numeric** project number of the Google Cloud project linked to your app in Play Console (Cloud Console → project dashboard → *Project number*). |
+
+Behaviour:
+
+- Needs a valid license (like every check) and must be called after `initialize`.
+- If the local checks already find root, it returns `true` without contacting Google or your backend.
+- Without `backendUrl` / `projectNumber`, only the local checks run.
+- **Fail-open:** if the Play / backend step can't complete (offline, Google Play services missing or outdated, backend down or returns a non-2xx status, timeout), the result falls back to the local verdict, so a network problem never locks out a legitimate user. Only an explicit `"REJECT"` from your backend makes it `true`.
+- A non-`https` `backendUrl` is never contacted; the call returns `false` (local verdict only, since local checks passed).
+- It can take a few seconds (token up to 20 s, backend up to 15 s); show a progress indicator and don't call it on every screen.
+
+### One-off setup (Google Play Console + Google Cloud)
+
+1. **Google Cloud:** create (or pick) a project and **enable the Play Integrity API** (APIs & Services → Library → *Google Play Integrity API*). Note the **project number**.
+2. **Play Console:** your app → **App integrity** page (under *Release* / *Test and release*) → *Play Integrity API* → **Link Cloud project** (the project from step 1).
+3. **Service account:** in that Cloud project create a service account for your backend and store its JSON key in your backend's secret store (never in the app). Calls use the OAuth scope `https://www.googleapis.com/auth/playintegrity`.
+4. **Testing:** verdicts are only meaningful for builds installed **from Google Play** (internal testing track is fine). Debug or sideloaded builds get `UNRECOGNIZED_VERSION` for app integrity, so your backend will reject them unless your policy allows that for test builds. To test reject paths, use the testing-responses option on the App integrity page for your test accounts.
+
+### Back end: what you must build
+
+Your backend owns the decision, so build it to **your company's security
+standards** (hosting, authentication, logging, secret handling, data retention).
+The SDK only fixes the request and response format below.
+
+**Endpoint the SDK calls**
+
+```http
+POST {backendUrl}/v1/device-integrity/verify
+Content-Type: application/json
+
+{
+  "integrity_token": "<token from Google Play>",
+  "request_payload": "5f0c…e1a9:1764759600000"
+}
+```
+
+`request_payload` is `<32 hex chars random nonce>:<device time in ms>`.
+
+**Response it expects** (HTTP 2xx, JSON):
+
+```json
+{ "decision": "ALLOW" }
+```
+
+or
+
+```json
+{ "decision": "REJECT" }
+```
+
+Any other value is treated as allow. Non-2xx responses and bodies that aren't
+JSON count as "could not verify" (fail-open). If your policy is that "can't
+verify" must block, return `200 {"decision":"REJECT"}` rather than an error.
+
+**Verification procedure** (steps 5–7)
+
+1. **Validate the input:** both fields present; `request_payload` matches `^[0-9a-f]{32}:\d{13}$`.
+2. **Decode the token** server-side with the service account:
+   `POST https://playintegrity.googleapis.com/v1/{YOUR_PACKAGE_NAME}:decodeIntegrityToken` with body `{"integrity_token": "<token>"}`.
+3. **Bind the token to this request:** `tokenPayloadExternal.requestDetails.requestHash` must equal the **lowercase hex SHA-256** of `request_payload` exactly as received.
+4. **Check freshness:** `requestDetails.timestampMillis` (set by Google) is within your window (for example 5 minutes) of your server time. Don't rely on the time inside `request_payload`: it comes from the phone's clock, which can be wrong.
+5. **Block replays:** store the nonce (the part before `:`) for longer than that window and reject any nonce you have already seen.
+6. **Check the app:** `requestDetails.requestPackageName` is your package name; `appIntegrity.appRecognitionVerdict` is `PLAY_RECOGNIZED`; `appIntegrity.certificateSha256Digest` contains your app-signing certificate digest.
+7. **Check the device:** `deviceIntegrity.deviceRecognitionVerdict` contains `MEETS_DEVICE_INTEGRITY` (or require `MEETS_STRONG_INTEGRITY` for high-risk flows).
+8. **Optional, per your policy:** `accountDetails.appLicensingVerdict` is `LICENSED`; `environmentDetails` signals (for example `appAccessRiskVerdict`).
+9. **Decide and respond** `ALLOW` / `REJECT`, and log the verdict per your norms (no personal data beyond what your policy allows).
+
+**Reference implementation** (Node.js + Express; adapt to your stack and standards):
+
+```js
+// npm install express googleapis
+const crypto = require('crypto');
+const express = require('express');
+const { google } = require('googleapis');
+
+const PACKAGE_NAME = 'com.yourcompany.app';
+const CERT_SHA256 = ['<your app-signing cert SHA-256, base64url as Google returns it>'];
+const MAX_AGE_MS = 5 * 60 * 1000;
+const seenNonces = new Map(); // use Redis or your DB in production
+
+const auth = new google.auth.GoogleAuth({
+  keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,   // service-account JSON
+  scopes: ['https://www.googleapis.com/auth/playintegrity'],
+});
+const playintegrity = google.playintegrity({ version: 'v1', auth });
+
+const app = express();
+app.use(express.json({ limit: '16kb' }));
+
+app.post('/v1/device-integrity/verify', async (req, res) => {
+  const reject = () => res.json({ decision: 'REJECT' });
+  const { integrity_token: token, request_payload: payload } = req.body || {};
+  if (typeof token !== 'string' || !/^[0-9a-f]{32}:\d{13}$/.test(payload || '')) return reject();
+
+  const nonce = payload.split(':')[0];
+  const now = Date.now();
+  if (seenNonces.has(nonce)) return reject();            // replay
+  seenNonces.set(nonce, now);                            // expire entries after MAX_AGE_MS
+
+  let verdict;
+  try {
+    const { data } = await playintegrity.v1.decodeIntegrityToken({
+      packageName: PACKAGE_NAME,
+      requestBody: { integrity_token: token },
+    });
+    verdict = data.tokenPayloadExternal;
+  } catch (e) {
+    return res.status(503).json({ error: 'decode_failed' }); // app falls back to local checks
+  }
+
+  const rd = verdict.requestDetails || {};
+  const ai = verdict.appIntegrity || {};
+  const di = verdict.deviceIntegrity || {};
+  const expectedHash = crypto.createHash('sha256').update(payload, 'utf8').digest('hex');
+
+  const ok =
+    rd.requestPackageName === PACKAGE_NAME &&
+    rd.requestHash === expectedHash &&
+    Math.abs(now - Number(rd.timestampMillis)) <= MAX_AGE_MS &&
+    ai.appRecognitionVerdict === 'PLAY_RECOGNIZED' &&
+    (ai.certificateSha256Digest || []).some((d) => CERT_SHA256.includes(d)) &&
+    (di.deviceRecognitionVerdict || []).includes('MEETS_DEVICE_INTEGRITY');
+
+  res.json({ decision: ok ? 'ALLOW' : 'REJECT' });
+});
+
+app.listen(process.env.PORT || 8080);
+```
+
+**Backend checklist**
+
+- [ ] HTTPS only, with a valid certificate.
+- [ ] Service-account key kept in a secret manager, never in the app or the repo.
+- [ ] Nonce replay store shared by all instances (Redis or a database), with expiry.
+- [ ] Rate limiting on the endpoint. The SDK sends no user credentials; add your own app session or auth header checks in front of it if your norms require them.
+- [ ] Monitor your Play Integrity quota (Play Console → *App integrity*); the default daily limit can be raised on request.
+- [ ] Decide your policy for each verdict field and for "Google unavailable" (fail-open via 5xx, or fail-closed via `REJECT`).
+
+---
+
+## 11. API summary
 
 | Method | Platform | Returns | Needs an active license |
 |--------|----------|---------|:-----------------------:|
@@ -503,12 +708,13 @@ devices.
 | `RootedDetector.getRootCheckReport()` | Android | `Future<RootCheckReport>` | Yes |
 | `RootedDetector.isDeviceJailbroken()` | iOS | `Future<bool>` | Yes |
 | `RootedDetector.getJailbreakCheckReport()` | iOS | `Future<JailbreakCheckReport>` | Yes |
+| `RootedDetector.isDeviceCompromised(backendUrl:, projectNumber:)` | Both (Play Integrity on Android only) | `Future<bool>` | Yes |
 | `RootedDetector.enableFlutterErrorReporting()` | Both | `void` | No (uploads need one) |
 | `RootedDetector.recordError(error, stackTrace, fatal:)` | Both | `Future<void>` | No (uploads need one) |
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Likely cause and fix |
 |---------|----------------------|
@@ -524,7 +730,7 @@ For anything else, contact FlyersSoft with your **license ID** and the
 
 ---
 
-## 12. Requirements
+## 13. Requirements
 
 - Flutter `>= 3.10`, Dart `>= 3.0`
 - Android `minSdk 21`
