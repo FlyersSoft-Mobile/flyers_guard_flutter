@@ -762,10 +762,11 @@ Android, iOS and the plugin versions in step.
 1. **Build** in `rooted_detector_android` (needs JDK 17 and the Android SDK):
 
    ```bash
-   ./gradlew :rooteddetector:testDebugUnitTest :rooteddetector:publishReleasePublicationToDistRepository -PsdkVersion=1.6.0
+   rm -rf dist   # start clean, so no older build is copied by mistake
+   ./gradlew :rooteddetector:testDebugUnitTest :rooteddetector:publishReleasePublicationToDistRepository -PsdkVersion=0.2.0
    ```
 
-   Output: `dist/com/flyerssoft/rooted-detector-android/1.6.0/rooted-detector-android-1.6.0.aar`
+   Output: `dist/com/flyerssoft/rooted-detector-android/0.2.0/rooted-detector-android-0.2.0.aar`
    (plus `.pom`, `.module`, `maven-metadata.xml` and checksums). Keep the R8
    `rooteddetector/build/outputs/mapping/release/mapping.txt` privately for
    that version.
@@ -780,7 +781,7 @@ Android, iOS and the plugin versions in step.
 3. **Bump** the version in `android/build.gradle`:
 
    ```groovy
-   implementation 'com.flyerssoft:rooted-detector-android:1.6.0'
+   implementation 'com.flyerssoft:rooted-detector-android:0.2.0'
    ```
 
 4. If the SDK's public API changed, update the bridge
@@ -791,7 +792,7 @@ Full details: section 2 of the `rooted_detector_android` README.
 
 ### iOS: build and bundle the XCFramework
 
-1. **Set the version** in `rooted_detector_ios/VERSION` (for example `0.5.0`).
+1. **Set the version** in `rooted_detector_ios/VERSION` (for example `0.2.0`).
 
 2. **Build**, either:
    - **on a Mac** (Xcode required), in `rooted_detector_ios`:
@@ -807,7 +808,7 @@ Full details: section 2 of the `rooted_detector_android` README.
      pre-release `ci-<branch>-<version>-<sha>`. Download and unzip it:
 
      ```bash
-     gh release download ci-claude-license-validation-0.5.0-<sha> --repo FlyersSoft-Mobile/rooted_detector_ios --dir build
+     gh release download ci-<branch>-0.2.0-<sha> --repo FlyersSoft-Mobile/rooted_detector_ios --dir build
      cd build && unzip -q RootedDetector.xcframework.zip && cd ..
      ```
 
@@ -840,7 +841,7 @@ Full details: section 2 of the `rooted_detector_ios` README.
 3. Commit and push:
 
    ```bash
-   git add android ios lib pubspec.yaml CHANGELOG.md && git commit -m "Bundle native SDKs Android 1.6.0 / iOS 0.5.0" && git push
+   git add android ios lib pubspec.yaml CHANGELOG.md && git commit -m "Bundle native SDKs Android 0.2.0 / iOS 0.2.0" && git push
    ```
 
    The plugin's CI (`.github/workflows/ios-build.yml`) analyzes and tests the
