@@ -20,5 +20,5 @@ First release of `rooted_detector`: root (Android) and jailbreak (iOS) detection
 - `RootedDetector.isDeviceCompromised(backendUrl:, projectNumber:)` adds a Google Play Integrity verdict, verified by your own backend, on top of the local checks. Fails open: if the verification step cannot complete, the local verdict is used.
 
 ### Platforms
-- Android `minSdk 21`; bundles `rooted-detector-android` 1.5.0.
-- iOS 12+; bundles `RootedDetector.xcframework` 0.4.0. Supports both Swift Package Manager and CocoaPods.
+- Android `minSdk 21`; bundles `rooted-detector-android` 0.1.0.
+- iOS 12+; bundles `RootedDetector.xcframework` 0.1.0. Supports both Swift Package Manager and CocoaPods.
