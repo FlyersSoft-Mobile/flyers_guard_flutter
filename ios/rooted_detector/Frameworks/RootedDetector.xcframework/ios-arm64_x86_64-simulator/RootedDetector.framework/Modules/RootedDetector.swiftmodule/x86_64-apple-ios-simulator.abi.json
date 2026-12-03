@@ -399,38 +399,10 @@
         "conformances": [
           {
             "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH",
-            "mangledName": "$sSH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP",
-            "mangledName": "$ss7CVarArgP"
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
           },
           {
             "kind": "Conformance",
@@ -441,10 +413,24 @@
           },
           {
             "kind": "Conformance",
-            "name": "_KeyValueCodingAndObserving",
-            "printedName": "_KeyValueCodingAndObserving",
-            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
-            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
           },
           {
             "kind": "Conformance",
@@ -455,10 +441,24 @@
           },
           {
             "kind": "Conformance",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP",
-            "mangledName": "$ss28CustomDebugStringConvertibleP"
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
           }
         ]
       },
@@ -702,13 +702,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -730,10 +723,24 @@
           },
           {
             "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
             "name": "Sendable",
             "printedName": "Sendable",
             "usr": "s:s8SendableP",
             "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
           }
         ]
       }
@@ -742,91 +749,91 @@
   },
   "ConstValues": [
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "IntegerLiteral",
       "offset": 465,
       "length": 1,
       "value": "6"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "IntegerLiteral",
       "offset": 841,
       "length": 3,
       "value": "128"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "IntegerLiteral",
       "offset": 1085,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "IntegerLiteral",
       "offset": 3531,
       "length": 2,
       "value": "20"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "IntegerLiteral",
       "offset": 3651,
       "length": 2,
       "value": "10"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "BooleanLiteral",
       "offset": 3729,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "Dictionary",
       "offset": 3829,
       "length": 3,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
       "kind": "StringLiteral",
       "offset": 3954,
       "length": 44,
       "value": "\"com.flyerssoft.rooteddetector.crash-upload\""
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "BooleanLiteral",
       "offset": 5442,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "StringLiteral",
       "offset": 5474,
       "length": 6,
       "value": "\"host\""
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "Array",
       "offset": 8338,
       "length": 365,
       "value": "[\"\/Applications\/Cydia.app\", \"\/Applications\/Sileo.app\", \"\/Applications\/Zebra.app\", \"\/Library\/MobileSubstrate\/MobileSubstrate.dylib\", \"\/Library\/MobileSubstrate\/DynamicLibraries\", \"\/var\/jb\", \"\/usr\/sbin\/sshd\", \"\/usr\/bin\/ssh\", \"\/bin\/bash\", \"\/etc\/apt\", \"\/private\/var\/lib\/apt\"]"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "Array",
       "offset": 10221,
       "length": 39,
       "value": "[\"cydia\", \"sileo\", \"zbra\", \"undecimus\"]"
     },
     {
-      "filePath": "\/Users\/runner\/work\/flyers_guard_ios\/flyers_guard_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
       "kind": "StringLiteral",
       "offset": 11694,
       "length": 17,
