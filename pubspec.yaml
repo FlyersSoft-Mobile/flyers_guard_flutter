@@ -6,7 +6,7 @@ description: >
   detection logic ships as compiled binaries only -- no native source is
   distributed in this package. Also exposes the Android Play Integrity token
   request plus a backend-verification helper.
-version: 0.5.0
+version: 0.1.0
 homepage: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter
 repository: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter
 publish_to: 'none'
