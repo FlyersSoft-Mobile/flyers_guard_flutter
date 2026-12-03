@@ -11,12 +11,13 @@ detection source is distributed in this package.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'FlyersSoft' => 'mobile@flyerssoft.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
+  # Same sources as the Swift package (rooted_detector/Package.swift).
+  s.source_files     = 'rooted_detector/Sources/rooted_detector/**/*.swift'
   s.dependency 'Flutter'
   s.platform = :ios, '12.0'
 
   # Prebuilt detection SDK, vendored as a binary XCFramework.
-  s.vendored_frameworks = 'Frameworks/RootedDetector.xcframework'
+  s.vendored_frameworks = 'rooted_detector/Frameworks/RootedDetector.xcframework'
 
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.0'
