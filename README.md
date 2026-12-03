@@ -69,7 +69,7 @@ dependencies:
   rooted_detector:
     git:
       url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
-      ref: v0.2.0
+      ref: v0.1.0
 ```
 
 Then fetch it:
