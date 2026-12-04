@@ -1,0 +1,843 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "RootedDetector",
+    "printedName": "RootedDetector",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "RootedDetector"
+      },
+      {
+        "kind": "Import",
+        "name": "Darwin",
+        "printedName": "Darwin",
+        "declKind": "Import",
+        "moduleName": "RootedDetector"
+      },
+      {
+        "kind": "Import",
+        "name": "RootedDetectorCore",
+        "printedName": "RootedDetectorCore",
+        "declKind": "Import",
+        "moduleName": "RootedDetector",
+        "declAttributes": [
+          "ImplementationOnly"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "RootedDetector"
+      },
+      {
+        "kind": "Import",
+        "name": "UIKit",
+        "printedName": "UIKit",
+        "declKind": "Import",
+        "moduleName": "RootedDetector"
+      },
+      {
+        "kind": "Import",
+        "name": "RootedDetectorCore",
+        "printedName": "RootedDetectorCore",
+        "declKind": "Import",
+        "moduleName": "RootedDetector",
+        "declAttributes": [
+          "ImplementationOnly"
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "RootedDetector",
+        "printedName": "RootedDetector",
+        "children": [
+          {
+            "kind": "Function",
+            "name": "initialize",
+            "printedName": "initialize(licenseId:licenseKey:completion:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "([Swift.String : Any]) -> ()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : Any]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ProtocolComposition",
+                        "printedName": "Any"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)initializeWithLicenseId:licenseKey:completion:",
+            "mangledName": "$s14RootedDetectorAAC10initialize9licenseId0D3Key10completionySS_SSySDySSypGctFZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "objc_name": "initializeWithLicenseId:licenseKey:completion:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "license",
+            "printedName": "license",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "[Swift.String : Any]?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Dictionary",
+                    "printedName": "[Swift.String : Any]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ProtocolComposition",
+                        "printedName": "Any"
+                      }
+                    ],
+                    "usr": "s:SD"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cpy)license",
+            "mangledName": "$s14RootedDetectorAAC7licenseSDySSypGSgvpZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "[Swift.String : Any]?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Dictionary",
+                        "printedName": "[Swift.String : Any]",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "ProtocolComposition",
+                            "printedName": "Any"
+                          }
+                        ],
+                        "usr": "s:SD"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)license",
+                "mangledName": "$s14RootedDetectorAAC7licenseSDySSypGSgvgZ",
+                "moduleName": "RootedDetector",
+                "static": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "recordError",
+            "printedName": "recordError(type:message:stackTrace:fatal:source:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "hasDefaultArg": true,
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)recordErrorWithType:message:stackTrace:fatal:source:",
+            "mangledName": "$s14RootedDetectorAAC11recordError4type7message10stackTrace5fatal6sourceySS_SSSgAISbSStFZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "objc_name": "recordErrorWithType:message:stackTrace:fatal:source:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "jailbreakCheckReport",
+            "printedName": "jailbreakCheckReport()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[Swift.String : Any]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ProtocolComposition",
+                    "printedName": "Any"
+                  }
+                ],
+                "usr": "s:SD"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(cm)jailbreakCheckReportAndReturnError:",
+            "mangledName": "$s14RootedDetectorAAC20jailbreakCheckReportSDySSypGyKFZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "objc_name": "jailbreakCheckReportAndReturnError:",
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "isDeviceCompromised",
+            "printedName": "isDeviceCompromised()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14RootedDetectorAAC19isDeviceCompromisedSbyKFZ",
+            "mangledName": "$s14RootedDetectorAAC19isDeviceCompromisedSbyKFZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "RootedDetector",
+                "printedName": "RootedDetector.RootedDetector",
+                "usr": "c:@M@RootedDetector@objc(cs)RootedDetector"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@RootedDetector@objc(cs)RootedDetector(im)init",
+            "mangledName": "$s14RootedDetectorAACABycfc",
+            "moduleName": "RootedDetector",
+            "overriding": true,
+            "implicit": true,
+            "objc_name": "init",
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@RootedDetector@objc(cs)RootedDetector",
+        "mangledName": "$s14RootedDetectorAAC",
+        "moduleName": "RootedDetector",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjC",
+          "RawDocComment"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "inheritsConvenienceInitializers": true,
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "RootedDetectorLicenseError",
+        "printedName": "RootedDetectorLicenseError",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "code",
+            "printedName": "code",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:14RootedDetector0aB12LicenseErrorV4codeSSvpZ",
+            "mangledName": "$s14RootedDetector0aB12LicenseErrorV4codeSSvpZ",
+            "moduleName": "RootedDetector",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:14RootedDetector0aB12LicenseErrorV4codeSSvgZ",
+                "mangledName": "$s14RootedDetector0aB12LicenseErrorV4codeSSvgZ",
+                "moduleName": "RootedDetector",
+                "static": true,
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "reason",
+            "printedName": "reason",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:14RootedDetector0aB12LicenseErrorV6reasonSSvp",
+            "mangledName": "$s14RootedDetector0aB12LicenseErrorV6reasonSSvp",
+            "moduleName": "RootedDetector",
+            "declAttributes": [
+              "HasStorage",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:14RootedDetector0aB12LicenseErrorV6reasonSSvg",
+                "mangledName": "$s14RootedDetector0aB12LicenseErrorV6reasonSSvg",
+                "moduleName": "RootedDetector",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(reason:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "RootedDetectorLicenseError",
+                "printedName": "RootedDetector.RootedDetectorLicenseError",
+                "usr": "s:14RootedDetector0aB12LicenseErrorV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:14RootedDetector0aB12LicenseErrorV6reasonACSS_tcfc",
+            "mangledName": "$s14RootedDetector0aB12LicenseErrorV6reasonACSS_tcfc",
+            "moduleName": "RootedDetector",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "init_kind": "Designated"
+          },
+          {
+            "kind": "Var",
+            "name": "errorDescription",
+            "printedName": "errorDescription",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:14RootedDetector0aB12LicenseErrorV16errorDescriptionSSSgvp",
+            "mangledName": "$s14RootedDetector0aB12LicenseErrorV16errorDescriptionSSSgvp",
+            "moduleName": "RootedDetector",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "Swift.String?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:14RootedDetector0aB12LicenseErrorV16errorDescriptionSSSgvg",
+                "mangledName": "$s14RootedDetector0aB12LicenseErrorV16errorDescriptionSSSgvg",
+                "moduleName": "RootedDetector",
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "description",
+            "printedName": "description",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:14RootedDetector0aB12LicenseErrorV11descriptionSSvp",
+            "mangledName": "$s14RootedDetector0aB12LicenseErrorV11descriptionSSvp",
+            "moduleName": "RootedDetector",
+            "declAttributes": [
+              "AccessControl"
+            ],
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:14RootedDetector0aB12LicenseErrorV11descriptionSSvg",
+                "mangledName": "$s14RootedDetector0aB12LicenseErrorV11descriptionSSvg",
+                "moduleName": "RootedDetector",
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:14RootedDetector0aB12LicenseErrorV",
+        "mangledName": "$s14RootedDetector0aB12LicenseErrorV",
+        "moduleName": "RootedDetector",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Error",
+            "printedName": "Error",
+            "usr": "s:s5ErrorP",
+            "mangledName": "$ss5ErrorP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "LocalizedError",
+            "printedName": "LocalizedError",
+            "usr": "s:10Foundation14LocalizedErrorP",
+            "mangledName": "$s10Foundation14LocalizedErrorP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      }
+    ],
+    "json_format_version": 8
+  },
+  "ConstValues": [
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "IntegerLiteral",
+      "offset": 465,
+      "length": 1,
+      "value": "6"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "IntegerLiteral",
+      "offset": 841,
+      "length": 3,
+      "value": "128"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1085,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3531,
+      "length": 2,
+      "value": "20"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3651,
+      "length": 2,
+      "value": "10"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "BooleanLiteral",
+      "offset": 3729,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "Dictionary",
+      "offset": 3829,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/CrashReporter.swift",
+      "kind": "StringLiteral",
+      "offset": 3954,
+      "length": 44,
+      "value": "\"com.flyerssoft.rooteddetector.crash-upload\""
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "kind": "BooleanLiteral",
+      "offset": 5442,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "kind": "StringLiteral",
+      "offset": 5474,
+      "length": 6,
+      "value": "\"host\""
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "kind": "Array",
+      "offset": 8338,
+      "length": 365,
+      "value": "[\"\/Applications\/Cydia.app\", \"\/Applications\/Sileo.app\", \"\/Applications\/Zebra.app\", \"\/Library\/MobileSubstrate\/MobileSubstrate.dylib\", \"\/Library\/MobileSubstrate\/DynamicLibraries\", \"\/var\/jb\", \"\/usr\/sbin\/sshd\", \"\/usr\/bin\/ssh\", \"\/bin\/bash\", \"\/etc\/apt\", \"\/private\/var\/lib\/apt\"]"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "kind": "Array",
+      "offset": 10221,
+      "length": 39,
+      "value": "[\"cydia\", \"sileo\", \"zbra\", \"undecimus\"]"
+    },
+    {
+      "filePath": "\/Users\/apple\/RiderProjects\/rooted_detector_ios\/Sources\/RootedDetector\/RootedDetector.swift",
+      "kind": "StringLiteral",
+      "offset": 11694,
+      "length": 17,
+      "value": "\"LICENSE_INVALID\""
+    }
+  ]
+}

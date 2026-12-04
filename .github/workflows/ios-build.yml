@@ -1,0 +1,69 @@
+# Builds a throwaway Flutter app that depends on this plugin, for the iOS
+# Simulator, twice: with Swift Package Manager and with CocoaPods. Fails if
+# Flutter reports that the plugin lacks Swift Package Manager support.
+name: iOS build (SPM + CocoaPods)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/license-validation', 'release_*']
+  pull_request:
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Analyze and unit-test the plugin
+        working-directory: plugin
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Create a consumer app
+        run: |
+          flutter create --platforms ios --org com.example consumer
+          cd consumer
+          flutter pub add rooted_detector --path "$GITHUB_WORKSPACE/plugin"
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+          import 'package:rooted_detector/rooted_detector.dart';
+
+          void main() {
+            WidgetsFlutterBinding.ensureInitialized();
+            RootedDetector.enableFlutterErrorReporting();
+            runApp(const MaterialApp(home: Scaffold(body: Text('ok'))));
+          }
+          DART
+
+      - name: Build with Swift Package Manager
+        working-directory: consumer
+        run: |
+          flutter config --enable-swift-package-manager
+          flutter build ios --simulator --debug 2>&1 | tee build-spm.log
+          if grep -qi "do not support Swift Package Manager" build-spm.log; then
+            echo "::error::Flutter reports the plugin does not support Swift Package Manager" >&2
+            exit 1
+          fi
+          grep -q "rooted_detector" ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift \
+            || { echo "::error::rooted_detector was not linked through Swift Package Manager" >&2; exit 1; }
+
+      - name: Build with CocoaPods
+        working-directory: consumer
+        run: |
+          flutter config --no-enable-swift-package-manager
+          flutter clean
+          flutter pub get
+          flutter build ios --simulator --debug
+          grep -q "rooted_detector" ios/Podfile.lock \
+            || { echo "::error::rooted_detector was not installed through CocoaPods" >&2; exit 1; }
