@@ -1,4 +1,4 @@
-# rooted_detector
+# rooted_detector_flutter
 
 A Flutter plugin that tells your app whether the device it is running on is
 **rooted** (Android) or **jailbroken** (iOS).
@@ -68,7 +68,7 @@ dependencies:
   rooted_detector:
     git:
       url: https://github.com/FlyersSoft-Mobile/rooted_detector_flutter.git
-      ref: v0.2.0
+      ref: release_v0.1.0
 ```
 
 Then fetch it:
@@ -92,8 +92,10 @@ root-manager apps on Android 11+) are merged into your app automatically.
 
 ### iOS
 
-1. Minimum deployment target: **iOS 12**. Run `pod install` in `ios/` if your
-   setup does not do it automatically.
+1. Minimum deployment target: **iOS 12**. The plugin supports both **Swift
+   Package Manager** (used automatically by current Flutter) and **CocoaPods**.
+   With CocoaPods, run `pod install` in `ios/` if your setup does not do it
+   automatically.
 2. For the URL-scheme check to work, declare the jailbreak schemes in
    `ios/Runner/Info.plist`:
 
@@ -736,3 +738,9 @@ For anything else, contact FlyersSoft with your **license ID** and the
 - Android `minSdk 21`
 - iOS `12.0+`
 - Network access when the license is activated (each app launch)
+
+---
+
+Stop the app and run it again (a hot reload does not pick up native changes).
+Check that `pubspec.lock` → `rooted_detector` → `resolved-ref` is the plugin
+commit you pushed.

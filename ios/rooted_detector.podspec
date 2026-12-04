@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'rooted_detector'
-  s.version          = '1.0.0'
+  s.version          = '0.1.0'
   s.summary          = 'Flutter bridge over the prebuilt RootedDetector iOS SDK (jailbreak detection).'
   s.description      = <<-DESC
 A thin Flutter method-channel bridge over the prebuilt RootedDetector.xcframework.
