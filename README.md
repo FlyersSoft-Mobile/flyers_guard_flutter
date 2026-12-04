@@ -29,7 +29,6 @@ guide walks you through the whole integration.
 11. [API summary](#11-api-summary)
 12. [Troubleshooting](#12-troubleshooting)
 13. [Requirements](#13-requirements)
-14. [For maintainers: updating the native SDKs](#14-for-maintainers-updating-the-native-sdks)
 
 ---
 
